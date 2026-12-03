@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 
 
 def remove_hooks(model: "DeepSpeedEngine") -> None:
-    """Removes the optimizer hooks from a DeepSpeed ZeRO-3 model."""
+    """Remove optimizer forward hooks and clear active submodules on a DeepSpeed ZeRO-3 model."""
     if not hasattr(model, "optimizer"):  # before the first training step, the model has no optimizer
         return
     if model.optimizer is not None and hasattr(model.optimizer, "parameter_offload"):
