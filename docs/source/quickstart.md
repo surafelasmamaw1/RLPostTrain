@@ -1,6 +1,6 @@
 # Quickstart
 
-TRL is a comprehensive library for post-training foundation models using techniques like Supervised Fine-Tuning (SFT), Group Relative Policy Optimization (GRPO), Direct Preference Optimization (DPO).
+TRL is a comprehensive library for post-training foundation models using techniques like Supervised Fine-Tuning (SFT), Group Relative Policy Optimization (GRPO), and Direct Preference Optimization (DPO).
 
 ## Quick Examples
 
@@ -73,7 +73,7 @@ Skip the code entirely - train directly from your terminal:
 trl sft --model_name_or_path Qwen/Qwen2.5-0.5B \
     --dataset_name trl-lib/Capybara
 
-# DPO: Align with preferences  
+# DPO: Align with preferences
 trl dpo --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct \
     --dataset_name trl-lib/ultrafeedback_binarized
 
