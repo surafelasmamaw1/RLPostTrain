@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Check and prepend the standard Apache-2.0 copyright header to tracked Python files."""
+
 import os
 import subprocess
 import sys
@@ -34,7 +36,7 @@ COPYRIGHT_HEADER = f"""# Copyright 2020-{datetime.now().year} The HuggingFace Te
 """
 
 
-def get_tracked_python_files():
+def get_tracked_python_files() -> list[str]:
     """Get a list of all tracked Python files using git."""
     try:
         # Get the list of all tracked files from Git
@@ -49,7 +51,7 @@ def get_tracked_python_files():
         return []
 
 
-def check_and_add_copyright(file_path):
+def check_and_add_copyright(file_path: str) -> bool | None:
     """Check if the file contains a copyright notice, and add it if missing."""
     if not os.path.isfile(file_path):
         print(f"[SKIP] {file_path} does not exist.")
@@ -70,7 +72,7 @@ def check_and_add_copyright(file_path):
     return False
 
 
-def main():
+def main() -> None:
     """Main function to check and add copyright for all tracked Python files."""
     py_files = get_tracked_python_files()
     if not py_files:
