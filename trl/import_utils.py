@@ -26,7 +26,7 @@ LIGER_KERNEL_MIN_VERSION = "0.8.2"
 
 # Adapted from transformers: https://github.com/huggingface/transformers/blob/556312cd45a5e619c41b0f8adf680eab0d334324/src/transformers/utils/import_utils.py#L48-L77
 def _is_package_available(pkg_name: str, return_version: bool = False) -> tuple[bool, str] | bool:
-    """Check if `pkg_name` exist, and optionally try to get its version"""
+    """Check if `pkg_name` exists, and optionally try to get its version."""
     spec = importlib.util.find_spec(pkg_name)
     package_exists = spec is not None
     package_version = "N/A"
