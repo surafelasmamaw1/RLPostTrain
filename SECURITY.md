@@ -17,7 +17,7 @@ We acknowledge valid, in-scope reports and will keep you updated on remediation.
 
 We do not offer a monetary bounty. For a valid, in-scope report we credit you on the published GitHub Security Advisory and name you as the reporter in the associated CVE. Let us know how you'd like to be credited (name or handle).
 
-## What your report must include
+## What Your Report Must Include
 
 We receive a high volume of reports. To be triaged, a report **must** follow the structure below. Copy this block into your submission and fill in every field. Reports missing the version, the proof of concept, or the impact are returned as incomplete and are not investigated until provided.
 
@@ -81,7 +81,7 @@ We *will* treat as a vulnerability anything that breaks one of these protections
 
 **Sandboxed execution environments run model-produced actions; isolation is the backend's responsibility.** Some training features let the model under training execute actions inside a sandboxed execution environment you configure. Executing those actions is the purpose of the environment; keeping them isolated from your host and other workloads is the configured sandbox backend's responsibility. Running such a feature without a real sandbox backend, or via a local non-isolating path, is not a security boundary and is out of scope. A genuine escape from a properly configured sandbox backend is in scope.
 
-## In scope
+## In Scope
 
 We treat as vulnerabilities issues in the **published package code** — the library's own API surface — that an attacker can trigger without the victim having opted into a documented risk. For example:
 
@@ -91,7 +91,7 @@ We treat as vulnerabilities issues in the **published package code** — the lib
 - a real escape from a backend we **document as a sandbox** (see trust boundaries);
 - CI/CD or supply-chain issues in this repository.
 
-## Out of scope
+## Out of Scope
 
 The following are **not** treated as vulnerabilities. If your finding touches one of these, the report must explain why it is nonetheless a violation of a guarantee we make — otherwise it will be closed.
 
