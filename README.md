@@ -52,6 +52,19 @@ TRL is a cutting-edge library designed for post-training foundation models using
 
 - **Command Line Interface (CLI)**: A simple interface lets you fine-tune with models without needing to write code.
 
+### Supported Trainers
+
+| Trainer | Method | Docs |
+| :--- | :--- | :--- |
+| `SFTTrainer` | Supervised Fine-Tuning | [Docs](https://huggingface.co/docs/trl/sft_trainer) |
+| `GRPOTrainer` | Group Relative Policy Optimization | [Docs](https://huggingface.co/docs/trl/grpo_trainer) |
+| `AsyncGRPOTrainer` | Asynchronous GRPO with vLLM | [Docs](https://huggingface.co/docs/trl/async_grpo_trainer) |
+| `DPOTrainer` | Direct Preference Optimization | [Docs](https://huggingface.co/docs/trl/dpo_trainer) |
+| `KTOTrainer` | Kahneman-Tversky Optimization | [Docs](https://huggingface.co/docs/trl/kto_trainer) |
+| `RLOOTrainer` | REINFORCE Leave-One-Out | [Docs](https://huggingface.co/docs/trl/rloo_trainer) |
+| `RewardTrainer` | Reward Modeling | [Docs](https://huggingface.co/docs/trl/reward_trainer) |
+| `DistillationTrainer` | Knowledge Distillation | [Docs](https://huggingface.co/docs/trl/distillation_trainer) |
+
 ## Installation
 
 ### Python Package
