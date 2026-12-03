@@ -46,6 +46,8 @@ dynamic = ["version"]
 
 [project.urls]
 Homepage = "https://github.com/huggingface/trl"
+Documentation = "https://huggingface.co/docs/trl/index"
+Issues = "https://github.com/huggingface/trl/issues"
 
 [project.scripts]
 trl = "trl.cli:main"
