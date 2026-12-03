@@ -1,4 +1,12 @@
-.PHONY: test precommit test_experimental claude clean-ai
+.PHONY: help test precommit test_experimental claude clean-ai
+
+help:
+	@echo "Available targets:"
+	@echo "  test              Run the core test suite"
+	@echo "  test_experimental Run experimental tests"
+	@echo "  precommit         Run copyright check and pre-commit hooks"
+	@echo "  claude            Link .agents/skills into .claude/skills"
+	@echo "  clean-ai          Remove generated AI skill symlinks"
 
 # Transient infrastructure errors that are worth retrying, matched against "<ExceptionType>: <message>":
 #  - OSError, Timeout, HTTPError 502/504: Hub flakiness
