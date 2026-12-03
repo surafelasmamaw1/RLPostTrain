@@ -22,7 +22,7 @@ def think_format_reward(completions: list[list[dict[str, str]]], **kwargs) -> li
 
     Args:
         completions (`list[list[dict[str, str]]]`):
-            List of completions to be evaluated. Each completion must be a list of one message, i.e. a dictionary
+            List of completions to be evaluated. Each completion must be a list of one message, i.e., a dictionary
             containing the key `"content"` with the value being the text of the completion.
         **kwargs:
             Additional keyword arguments. This function does not use them, but they are required in the function
@@ -48,3 +48,4 @@ def think_format_reward(completions: list[list[dict[str, str]]], **kwargs) -> li
     completion_contents = [completion[0]["content"] for completion in completions]
     matches = [re.match(pattern, content, re.DOTALL | re.MULTILINE) for content in completion_contents]
     return [1.0 if match else 0.0 for match in matches]
+
