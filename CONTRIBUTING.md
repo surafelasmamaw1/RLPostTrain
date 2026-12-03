@@ -31,7 +31,7 @@ For something slightly more challenging, you can also take a look at the [Good S
 
 > All contributions are equally valuable to the community. 🥰
 
-Before you start contributing make sure you have installed all the dev tools:
+Before you start contributing, make sure you have installed all the dev tools:
 
 ```bash
 pip install -e .[dev]
@@ -78,14 +78,14 @@ If there is a new feature you'd like to see in TRL, please open an issue and des
 3. Provide a *code snippet* that demonstrates the feature's usage.
 4. If the feature is related to a paper, please include a link.
 
-If your issue is well written we're already 80% of the way there by the time you create it.
+If your issue is well written, we're already 80% of the way there by the time you create it.
 
 ## Do you want to implement a new trainer?
 
 New post-training methods are published frequently and those that satisfy the following criteria are good candidates to be integrated into TRL:
 
-* **Simplicity:** Does the new method achieve similar performance as prior methods, but with less complexity? A good example is Direct Preference Optimization (DPO) [[Rafailov et al, 2023]](https://huggingface.co/papers/2305.18290), which provided a simpler and compelling alternative to RLHF methods.
-* **Efficiency:** Does the new method provide a significant improvement in training efficiency? A good example is Odds Ratio Preference Optimization (ORPO) [[Hong et al, 2023]](https://huggingface.co/papers/2403.07691), which utilizes a similar objective as DPO but requires half the GPU VRAM.
+* **Simplicity:** Does the new method achieve similar performance as prior methods, but with less complexity? A good example is Direct Preference Optimization (DPO) [[Rafailov et al., 2023]](https://huggingface.co/papers/2305.18290), which provided a simpler and compelling alternative to RLHF methods.
+* **Efficiency:** Does the new method provide a significant improvement in training efficiency? A good example is Odds Ratio Preference Optimization (ORPO) [[Hong et al., 2023]](https://huggingface.co/papers/2403.07691), which utilizes a similar objective as DPO but requires half the GPU VRAM.
 
 Methods that only provide incremental improvements at the expense of added complexity or compute costs are unlikely to be included in TRL.
 
