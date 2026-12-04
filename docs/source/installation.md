@@ -35,7 +35,7 @@ cd trl/
 pip install -e .
 ```
 
-If you want the development install you can replace the pip install with the following:
+If you want the development install, you can replace the `pip install` command with the following:
 
 ```bash
 pip install -e ".[dev]"
