@@ -142,3 +142,44 @@ class _SoftOverlongPunishment:
             else:
                 rewards.append(-1.0)
         return rewards
+
+
+def get_length_target_reward(
+    target_length: int,
+    tolerance: int = 16,
+    max_penalty: float = -1.0,
+) -> Callable:
+    """
+    Reward function that encourages completions near ``target_length`` tokens.
+
+    Completions within ``[target_length - tolerance, target_length + tolerance]`` receive ``0.0``; deviations beyond
+    that band are penalized linearly down to ``max_penalty``.
+    """
+    if target_length <= 0:
+        raise ValueError(f"target_length {target_length} should be positive")
+    if tolerance < 0:
+        raise ValueError(f"tolerance {tolerance} should be non-negative")
+    if max_penalty > 0:
+        raise ValueError(f"max_penalty {max_penalty} should not be positive")
+    return _LengthTargetReward(target_length, tolerance, max_penalty)
+
+
+class _LengthTargetReward:
+    __name__ = "length_target_reward"
+
+    def __init__(self, target_length: int, tolerance: int, max_penalty: float):
+        self.target_length = target_length
+        self.tolerance = tolerance
+        self.max_penalty = max_penalty
+
+    def __call__(self, completion_ids: list[list[int]], **kwargs) -> list[float]:
+        rewards: list[float] = []
+        scale_denom = max(self.target_length, 1)
+        for ids in completion_ids:
+            dist = abs(len(ids) - self.target_length)
+            if dist <= self.tolerance:
+                rewards.append(0.0)
+            else:
+                excess = (dist - self.tolerance) / scale_denom
+                rewards.append(max(self.max_penalty, excess * self.max_penalty))
+        return rewards
