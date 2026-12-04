@@ -39,7 +39,7 @@ def _grade(solution: str, content: str) -> tuple[float | None, str, str]:
     if len(gold_parsed) == 0:
         # If the gold solution cannot be parsed, we assign `None` to skip this example
         return None, "[unparseable]", "[skipped]"
-    # We require the answer to be provided in correct latex (no malformed operators)
+    # We require the answer to be provided in correct LaTeX (no malformed operators)
     answer_parsed = parse(
         content,
         extraction_config=[
