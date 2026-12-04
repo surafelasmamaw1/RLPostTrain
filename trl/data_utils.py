@@ -46,10 +46,10 @@ def prepare_multimodal_messages(messages: list[dict[str, Any]], images: list | N
     Returns:
         `list[dict[str, Any]]`: A new list of messages where every `"content"` value is a list of structured
         content blocks, and all `"image"` placeholders are populated with the corresponding image objects. If the
-        assistant turns contains `"tool_calls"`, then the `"content"` might be empty.
+        assistant turns contain `"tool_calls"`, then the `"content"` might be empty.
 
     Notes:
-        - When the input `messages` isn't already in the structured format, (i.e., all `"content"` values are strings),
+        - When the input `messages` isn't already in the structured format (i.e., all `"content"` values are strings),
           the function transforms them into the structured format by wrapping text in `{"type": "text", "text": ...}`
           and inserting `{"type": "image"}` placeholders for the images *before* the first user message.
           If the number of placeholders does not match the number of provided images, an error is raised.
