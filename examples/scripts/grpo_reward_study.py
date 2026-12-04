@@ -46,10 +46,15 @@ from trl.rewards import (
 from trl.rewards.arithmetic_rewards import ngram_repetition_rate
 
 
-def build_arithmetic_dataset(num_train: int = 256, num_eval: int = 64, seed: int = 42) -> tuple[Dataset, Dataset]:
+def build_arithmetic_dataset(
+    num_train: int = 256,
+    num_eval: int = 64,
+    seed: int = 42,
+    include_division: bool = False,
+) -> tuple[Dataset, Dataset]:
     """Generate deterministic two-digit arithmetic train and held-out evaluation splits."""
     rng = random.Random(seed)
-    ops = ("+", "-", "*")
+    ops = ("+", "-", "*", "/") if include_division else ("+", "-", "*")
     seen: set[tuple[int, str, int]] = set()
     rows: list[dict[str, str]] = []
 
@@ -57,10 +62,16 @@ def build_arithmetic_dataset(num_train: int = 256, num_eval: int = 64, seed: int
         a = rng.randint(10, 99)
         b = rng.randint(10, 99)
         op = rng.choice(ops)
+        if op == "/":
+            # Construct exact integer division problems so answers remain clean integers.
+            quotient = rng.randint(2, 20)
+            a = b * quotient
+            answer = quotient
+        else:
+            answer = a + b if op == "+" else (a - b if op == "-" else a * b)
         if (a, op, b) in seen:
             continue
         seen.add((a, op, b))
-        answer = a + b if op == "+" else (a - b if op == "-" else a * b)
         rows.append(
             {
                 "prompt": f"Solve {a} {op} {b}. Show your steps briefly and put the final integer after ####.",
@@ -188,11 +199,15 @@ def main() -> None:
     parser.add_argument("--learning_rate", type=float, default=5e-6)
     parser.add_argument("--num_train", type=int, default=256)
     parser.add_argument("--num_eval", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--include_division", action="store_true")
     args = parser.parse_args()
 
     output_root = Path(args.output_dir)
     output_root.mkdir(parents=True, exist_ok=True)
-    train_dataset, eval_dataset = build_arithmetic_dataset(args.num_train, args.num_eval)
+    train_dataset, eval_dataset = build_arithmetic_dataset(
+        args.num_train, args.num_eval, seed=args.seed, include_division=args.include_division
+    )
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_name_or_path)
     base_model = AutoModelForCausalLM.from_pretrained(args.model_name_or_path, torch_dtype="auto", device_map="auto")
