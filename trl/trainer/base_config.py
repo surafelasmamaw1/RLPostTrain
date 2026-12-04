@@ -30,7 +30,7 @@ class _BaseConfig(TrainingArguments):
     Parameters:
         logging_steps (`int` or `float`, *optional*, defaults to `10`):
             Number of update steps between two logs if `logging_strategy="steps"`. Should be an integer or a float in
-            range `[0,1)`. If smaller than 1, will be interpreted as ratio of total training steps.
+            range `[0,1)`. If smaller than 1, will be interpreted as a ratio of total training steps.
         gradient_checkpointing (`bool`, *optional*, defaults to `True`):
             Whether to enable gradient checkpointing to trade compute for memory. Reduces memory usage by clearing
             activations during forward pass and recomputing them during backward pass. Enables training larger models
@@ -58,7 +58,7 @@ class _BaseConfig(TrainingArguments):
         default=10,
         metadata={
             "help": "Log every X updates steps. Should be an integer or a float in range `[0,1)`. If smaller than 1, "
-            "will be interpreted as ratio of total training steps."
+            "will be interpreted as a ratio of total training steps."
         },
     )
     gradient_checkpointing: bool | None = field(
