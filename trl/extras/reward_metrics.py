@@ -53,3 +53,32 @@ def summarize_reward_metrics(
         mean_repetition_rate=sum(repetition_rates) / n,
         max_repetition_rate=max(repetition_rates),
     )
+
+
+def detect_reward_hacking(
+    baseline: dict[str, float],
+    trained: dict[str, float],
+    min_acc_gain: float = 0.02,
+    max_length_ratio: float = 1.5,
+    max_rep_delta: float = 0.10,
+) -> list[str]:
+    """
+    Flag potential reward hacking or lack of improvement between baseline and trained metrics.
+
+    Returns a list of human-readable diagnostic warnings; an empty list indicates healthy improvement.
+    """
+    flags: list[str] = []
+    acc_delta = trained["accuracy"] - baseline["accuracy"]
+    if acc_delta < min_acc_gain:
+        flags.append(f"lack_of_improvement: accuracy delta {acc_delta:+.4f} < {min_acc_gain:.4f}")
+
+    base_len = max(baseline["mean_length_tokens"], 1e-6)
+    length_ratio = trained["mean_length_tokens"] / base_len
+    if length_ratio > max_length_ratio:
+        flags.append(f"length_inflation: length ratio {length_ratio:.2f}x > {max_length_ratio:.2f}x")
+
+    rep_delta = trained["mean_repetition_rate"] - baseline["mean_repetition_rate"]
+    if rep_delta > max_rep_delta:
+        flags.append(f"repetition_spike: repetition delta {rep_delta:+.4f} > {max_rep_delta:.4f}")
+
+    return flags
