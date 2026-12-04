@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from dataclasses import asdict, dataclass
+import csv
 import statistics
 from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -82,3 +84,18 @@ def detect_reward_hacking(
         flags.append(f"repetition_spike: repetition delta {rep_delta:+.4f} > {max_rep_delta:.4f}")
 
     return flags
+
+
+def export_metrics_csv(results: dict[str, dict[str, float]], output_path: str | Path) -> Path:
+    """Write evaluated condition metrics to a CSV file and return the output path."""
+    if not results:
+        raise ValueError("results must not be empty")
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = ["condition", *next(iter(results.values())).keys()]
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for condition, metrics in results.items():
+            writer.writerow({"condition": condition, **metrics})
+    return path
