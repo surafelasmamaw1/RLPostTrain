@@ -183,3 +183,44 @@ class _LengthTargetReward:
                 excess = (dist - self.tolerance) / scale_denom
                 rewards.append(max(self.max_penalty, excess * self.max_penalty))
         return rewards
+
+
+def combine_rewards(reward_funcs: list[Callable], weights: list[float] | None = None) -> Callable:
+    """
+    Combine multiple picklable reward functions into a single weighted-sum reward callable.
+
+    Args:
+        reward_funcs (`list[Callable]`):
+            Non-empty list of reward functions accepting ``**kwargs`` or positional arguments.
+        weights (`list[float]`, *optional*):
+            Per-function scalar weights. Defaults to ``1.0`` for each function.
+
+    Returns:
+        `Callable`: A picklable callable returning the weighted sum of all reward functions.
+    """
+    if not reward_funcs:
+        raise ValueError("reward_funcs must not be empty")
+    resolved_weights = [1.0] * len(reward_funcs) if weights is None else list(weights)
+    if len(resolved_weights) != len(reward_funcs):
+        raise ValueError(
+            f"weights length ({len(resolved_weights)}) must match reward_funcs length ({len(reward_funcs)})"
+        )
+    return _CombinedReward(reward_funcs, resolved_weights)
+
+
+class _CombinedReward:
+    __name__ = "combined_reward"
+
+    def __init__(self, reward_funcs: list[Callable], weights: list[float]):
+        self.reward_funcs = reward_funcs
+        self.weights = weights
+
+    def __call__(self, *args, **kwargs) -> list[float]:
+        total: list[float] | None = None
+        for func, weight in zip(self.reward_funcs, self.weights, strict=True):
+            scores = func(*args, **kwargs)
+            if total is None:
+                total = [weight * float(s) for s in scores]
+            else:
+                total = [t + weight * float(s) for t, s in zip(total, scores, strict=True)]
+        return [] if total is None else total
