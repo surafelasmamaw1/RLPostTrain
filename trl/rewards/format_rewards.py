@@ -44,6 +44,8 @@ def think_format_reward(completions: list[list[dict[str, str]]], **kwargs) -> li
     [1.0, 0.0]
     ```
     """
+    if not completions:
+        return []
     pattern = r"^<think>(?!.*<think>)(.*?)</think>.*$"
     completion_contents = [completion[0]["content"] for completion in completions]
     matches = [re.match(pattern, content, re.DOTALL | re.MULTILINE) for content in completion_contents]
