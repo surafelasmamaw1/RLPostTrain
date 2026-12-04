@@ -20,11 +20,14 @@ import pytest
 from trl.rewards import (
     accuracy_reward,
     arithmetic_accuracy_reward,
+    arithmetic_step_reward,
     boxed_format_reward,
+    distinct_ngram_ratio,
     get_cosine_scaled_reward,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
     json_format_reward,
+    ngram_repetition_rate,
     reasoning_accuracy_reward,
     tag_format_reward,
     think_format_reward,
@@ -475,6 +478,31 @@ class TestJsonFormatReward:
         assert json_format_reward(completions) == [1.0, 1.0, 0.0]
         assert json_format_reward(completions, required_keys=["answer", "steps"]) == [1.0, 0.0, 0.0]
         assert json_format_reward([]) == []
+
+
+class TestArithmeticStepReward:
+    def test_shaped_credit_breakdown(self):
+        completions = [
+            [{"content": "steps\n#### 42"}],  # format + correct -> 1.0
+            [{"content": "steps\n#### 41"}],  # format only -> 0.25
+            [{"content": "42"}],  # correct only -> 0.75
+            [{"content": "no"}],  # neither -> 0.0
+        ]
+        assert arithmetic_step_reward(completions, ["42", "42", "42", "42"]) == [1.0, 0.25, 0.75, 0.0]
+
+    def test_invalid_format_weight_raises(self):
+        with pytest.raises(ValueError):
+            arithmetic_step_reward(["42"], ["42"], format_weight=1.5)
+
+
+class TestNgramMetrics:
+    def test_repetition_and_distinct_complement(self):
+        tokens = [1, 2, 1, 2, 1, 2]
+        rep = ngram_repetition_rate(tokens, ngram_size=2)
+        dist = distinct_ngram_ratio(tokens, ngram_size=2)
+        assert rep == pytest.approx(0.6)
+        assert dist == pytest.approx(0.4)
+        assert rep + dist == pytest.approx(1.0)
 
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
