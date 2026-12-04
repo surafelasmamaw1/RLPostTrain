@@ -38,6 +38,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import GRPOConfig, GRPOTrainer
 from trl.rewards import (
     arithmetic_accuracy_reward,
+    arithmetic_step_reward,
+    combine_rewards,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
 )
@@ -180,7 +182,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compare GRPO reward functions on basic arithmetic.")
     parser.add_argument("--model_name_or_path", type=str, default="Qwen/Qwen2.5-0.5B-Instruct")
     parser.add_argument("--output_dir", type=str, default="outputs/grpo_reward_study")
-    parser.add_argument("--penalty_type", choices=["repetition", "length"], default="repetition")
+    parser.add_argument("--penalty_type", choices=["repetition", "length", "shaped", "combined"], default="repetition")
     parser.add_argument("--max_steps", type=int, default=40)
     parser.add_argument("--max_completion_length", type=int, default=128)
     parser.add_argument("--learning_rate", type=float, default=5e-6)
@@ -200,14 +202,31 @@ def main() -> None:
         torch.cuda.empty_cache()
 
     if args.penalty_type == "repetition":
-        penalty_fn = get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.5)
+        penalty_reward_funcs = [arithmetic_accuracy_reward, get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.5)]
         penalty_label = "Accuracy + Repetition Penalty"
-    else:
+    elif args.penalty_type == "length":
         penalty_fn = get_soft_overlong_punishment(
             max_completion_len=args.max_completion_length,
             soft_punish_cache=max(args.max_completion_length // 4, 1),
         )
+        penalty_reward_funcs = [arithmetic_accuracy_reward, penalty_fn]
         penalty_label = "Accuracy + Length Penalty"
+    elif args.penalty_type == "shaped":
+        penalty_reward_funcs = [arithmetic_step_reward, get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.25)]
+        penalty_label = "Shaped Step + Repetition Penalty"
+    else:
+        combined_fn = combine_rewards(
+            [
+                get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.5),
+                get_soft_overlong_punishment(
+                    max_completion_len=args.max_completion_length,
+                    soft_punish_cache=max(args.max_completion_length // 4, 1),
+                ),
+            ],
+            weights=[0.5, 0.5],
+        )
+        penalty_reward_funcs = [arithmetic_accuracy_reward, combined_fn]
+        penalty_label = "Accuracy + Combined Penalty"
 
     acc_only = run_condition(
         name="accuracy_only",
@@ -223,7 +242,7 @@ def main() -> None:
     acc_plus_penalty = run_condition(
         name=f"accuracy_plus_{args.penalty_type}",
         model_name_or_path=args.model_name_or_path,
-        reward_funcs=[arithmetic_accuracy_reward, penalty_fn],
+        reward_funcs=penalty_reward_funcs,
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
         output_root=output_root,
@@ -245,3 +264,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
