@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
 import re
 
 
@@ -50,4 +51,43 @@ def think_format_reward(completions: list[list[dict[str, str]]], **kwargs) -> li
     completion_contents = [completion[0]["content"] for completion in completions]
     matches = [re.match(pattern, content, re.DOTALL | re.MULTILINE) for content in completion_contents]
     return [1.0 if match else 0.0 for match in matches]
+
+
+def tag_format_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    tag: str = "answer",
+    require_non_empty: bool = True,
+    **kwargs,
+) -> list[float]:
+    """
+    Reward function that checks whether each completion contains a single well-formed ``<tag>...</tag>`` block.
+
+    Args:
+        completions (`list[str]` or `list[list[dict[str, str]]]`):
+            Completions to evaluate.
+        tag (`str`, *optional*, defaults to `"answer"`):
+            XML-style tag name to match.
+        require_non_empty (`bool`, *optional*, defaults to `True`):
+            Whether the text inside the tags must contain at least one non-whitespace character.
+        **kwargs:
+            Additional unused keyword arguments passed by trainers such as [`GRPOTrainer`].
+
+    Returns:
+        `list[float]`: `1.0` for each completion matching the tag format, `0.0` otherwise.
+    """
+    if not tag or not tag.isidentifier():
+        raise ValueError(f"tag must be a non-empty identifier, got {tag!r}")
+    if not completions:
+        return []
+    escaped = re.escape(tag)
+    inner = r"(?=.*?\S)(.*?)" if require_non_empty else r"(.*?)"
+    pattern = re.compile(rf"<{escaped}>(?!.*<{escaped}>){inner}</{escaped}>", re.DOTALL)
+    rewards: list[float] = []
+    for completion in completions:
+        content = completion if isinstance(completion, str) else completion[0]["content"]
+        matches = re.findall(rf"<{escaped}>", content)
+        closing = re.findall(rf"</{escaped}>", content)
+        ok = len(matches) == 1 and len(closing) == 1 and bool(pattern.search(content))
+        rewards.append(1.0 if ok else 0.0)
+    return rewards
 
