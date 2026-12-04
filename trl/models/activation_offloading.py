@@ -52,10 +52,10 @@ def _get_unique_tensor_key(tensor: torch.Tensor) -> tuple:
     https://github.com/volcengine/verl/blob/main/verl/utils/activation_offload.py
 
     Args:
-        tensor: The tensor to get the key for
+        tensor: The tensor to get the key for.
 
     Returns:
-        A tuple of (storage_pointer, dtype) that uniquely identifies the tensor's storage
+        A tuple of (storage_pointer, dtype) that uniquely identifies the tensor's storage.
     """
     # Handle special tensor types - primarily for FSDP v2 DTensor
     actual_tensor = tensor
