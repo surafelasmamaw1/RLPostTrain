@@ -36,6 +36,7 @@ from datasets import Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from trl import GRPOConfig, GRPOTrainer
+from trl.extras.reward_metrics import detect_reward_hacking, export_metrics_csv
 from trl.rewards import (
     arithmetic_accuracy_reward,
     arithmetic_step_reward,
@@ -271,10 +272,19 @@ def main() -> None:
         "After GRPO (Accuracy Only)": acc_only,
         f"After GRPO ({penalty_label})": acc_plus_penalty,
     }
-    (output_root / "reward_study_results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    diagnostics = {
+        "After GRPO (Accuracy Only)": detect_reward_hacking(baseline, acc_only),
+        f"After GRPO ({penalty_label})": detect_reward_hacking(baseline, acc_plus_penalty),
+    }
+    (output_root / "reward_study_results.json").write_text(
+        json.dumps({"results": results, "diagnostics": diagnostics}, indent=2), encoding="utf-8"
+    )
+    export_metrics_csv(results, output_root / "reward_study_results.csv")
     report = format_markdown_report(results)
     (output_root / "reward_study_results.md").write_text(report, encoding="utf-8")
     print(report)
+    for cond, flags in diagnostics.items():
+        print(f"Diagnostics [{cond}]: {flags or ['healthy']}")
 
 
 if __name__ == "__main__":
