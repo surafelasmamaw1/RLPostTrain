@@ -114,3 +114,44 @@ def boxed_format_reward(completions: list[str] | list[list[dict[str, str]]], **k
         rewards.append(1.0 if pattern.search(content) else 0.0)
     return rewards
 
+
+def json_format_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    required_keys: list[str] | None = None,
+    **kwargs,
+) -> list[float]:
+    """
+    Reward function that checks whether each completion is valid JSON (optionally fenced in ````json``)
+    and contains all ``required_keys`` when specified.
+
+    Args:
+        completions (`list[str]` or `list[list[dict[str, str]]]`):
+            Completions to evaluate.
+        required_keys (`list[str]`, *optional*):
+            Keys that must exist when the parsed JSON value is a dictionary.
+        **kwargs:
+            Additional unused keyword arguments.
+
+    Returns:
+        `list[float]`: `1.0` for valid matching JSON, `0.0` otherwise.
+    """
+    if not completions:
+        return []
+    fence_pattern = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
+    rewards: list[float] = []
+    for completion in completions:
+        raw = (completion if isinstance(completion, str) else completion[0]["content"]).strip()
+        fenced = fence_pattern.search(raw)
+        candidate = fenced.group(1).strip() if fenced else raw
+        try:
+            parsed = json.loads(candidate)
+        except (ValueError, TypeError):
+            rewards.append(0.0)
+            continue
+        if required_keys is not None:
+            ok = isinstance(parsed, dict) and all(k in parsed for k in required_keys)
+            rewards.append(1.0 if ok else 0.0)
+        else:
+            rewards.append(1.0)
+    return rewards
+
