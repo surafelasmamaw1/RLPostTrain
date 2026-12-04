@@ -52,6 +52,8 @@ TRL is a cutting-edge library designed for post-training foundation models using
 
 - **Command Line Interface (CLI)**: A simple interface lets you fine-tune with models without needing to write code.
 
+- **Verifiable Rewards & Diagnostics**: Built-in format, arithmetic, length-target, and repetition-penalty rewards (`trl.rewards`), weighted multi-reward composition (`combine_rewards`), and reward-hacking diagnostics (`trl.extras.reward_metrics`), plus a reproducible [GRPO reward design study](docs/source/reward_design_study.md).
+
 ### Supported Trainers
 
 | Trainer | Method | Docs |
