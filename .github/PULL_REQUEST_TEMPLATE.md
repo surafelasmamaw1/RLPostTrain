@@ -38,4 +38,5 @@ We welcome the use of AI tools to help with contributions. For transparency and 
 
 ## Who can review?
 
-Anyone in the community is free to review the PR once the tests have passed. Feel free to tag members/contributors who may be interested in your PR.
+Anyone in the community is free to review the PR once the tests have passed. Feel free to tag members or contributors who may be interested in your PR.
+
