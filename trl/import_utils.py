@@ -16,7 +16,8 @@ import importlib
 import importlib.metadata
 import importlib.util
 import warnings
-from contextlib import contextmanager
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager
 
 from packaging.version import Version
 
@@ -111,11 +112,11 @@ class TRLExperimentalWarning(UserWarning):
 
 
 @contextmanager
-def suppress_warning(category):
+def suppress_warning(category: type[Warning]) -> Iterator[None]:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=category)
         yield
 
 
-def suppress_experimental_warning():
+def suppress_experimental_warning() -> AbstractContextManager[None]:
     return suppress_warning(TRLExperimentalWarning)
