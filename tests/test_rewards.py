@@ -453,6 +453,29 @@ class TestTagFormatReward:
         with pytest.raises(ValueError):
             tag_format_reward(["<123>x</123>"], tag="123")
 
+
+class TestBoxedFormatReward:
+    def test_boxed_valid_and_invalid(self):
+        completions = [
+            [{"content": r"Result: \boxed{42}"}],
+            [{"content": r"\boxed{   }"}],
+            [{"content": "No box here"}],
+        ]
+        assert boxed_format_reward(completions) == [1.0, 0.0, 0.0]
+        assert boxed_format_reward([]) == []
+
+
+class TestJsonFormatReward:
+    def test_json_and_required_keys(self):
+        completions = [
+            [{"content": '{"answer": 42, "steps": ["a"]}'}],
+            [{"content": '```json\n{"answer": 42}\n```'}],
+            [{"content": "not json"}],
+        ]
+        assert json_format_reward(completions) == [1.0, 1.0, 0.0]
+        assert json_format_reward(completions, required_keys=["answer", "steps"]) == [1.0, 0.0, 0.0]
+        assert json_format_reward([]) == []
+
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
         """Completions longer than max_len stay at the long-length bound (no climb back up past max_len)."""
