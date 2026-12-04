@@ -259,6 +259,13 @@ cd trl/
 pip install -e .[dev]
 ```
 
+To run the test suite and code quality checks locally:
+
+```bash
+make test
+make precommit
+```
+
 ## Experimental
 
 A minimal incubation area is available under `trl.experimental` for unstable / fast-evolving features. Anything there may change or be removed in any release without notice.
