@@ -20,10 +20,13 @@ import pytest
 from trl.rewards import (
     accuracy_reward,
     arithmetic_accuracy_reward,
+    boxed_format_reward,
     get_cosine_scaled_reward,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
+    json_format_reward,
     reasoning_accuracy_reward,
+    tag_format_reward,
     think_format_reward,
 )
 
@@ -432,6 +435,23 @@ class TestCosineScaledReward:
         completion_ids = [[], [1] * 100]
         rewards = reward_fn(completions, solution, completion_ids)
         assert rewards == [pytest.approx(-1.0), pytest.approx(-0.5)]
+
+
+class TestTagFormatReward:
+    def test_custom_tag_and_non_empty(self):
+        completions = [
+            [{"content": "<answer>42</answer>"}],
+            [{"content": "Reasoning...\n<answer>  42  </answer>"}],
+            [{"content": "<answer>   </answer>"}],
+            [{"content": "<answer>1</answer><answer>2</answer>"}],
+        ]
+        assert tag_format_reward(completions, tag="answer") == [1.0, 1.0, 0.0, 0.0]
+        assert tag_format_reward([[{"content": "<answer></answer>"}]], tag="answer", require_non_empty=False) == [1.0]
+
+    def test_empty_and_invalid_tag(self):
+        assert tag_format_reward([], tag="answer") == []
+        with pytest.raises(ValueError):
+            tag_format_reward(["<123>x</123>"], tag="123")
 
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
