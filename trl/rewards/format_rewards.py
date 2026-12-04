@@ -91,3 +91,26 @@ def tag_format_reward(
         rewards.append(1.0 if ok else 0.0)
     return rewards
 
+
+def boxed_format_reward(completions: list[str] | list[list[dict[str, str]]], **kwargs) -> list[float]:
+    r"""
+    Reward function that checks whether each completion contains a non-empty ``\boxed{...}`` answer.
+
+    Args:
+        completions (`list[str]` or `list[list[dict[str, str]]]`):
+            Completions to evaluate.
+        **kwargs:
+            Additional unused keyword arguments.
+
+    Returns:
+        `list[float]`: `1.0` if a non-empty ``\boxed{...}`` block is present, `0.0` otherwise.
+    """
+    if not completions:
+        return []
+    pattern = re.compile(r"\\boxed\{\s*([^{}]*\S[^{}]*)\s*\}")
+    rewards: list[float] = []
+    for completion in completions:
+        content = completion if isinstance(completion, str) else completion[0]["content"]
+        rewards.append(1.0 if pattern.search(content) else 0.0)
+    return rewards
+
