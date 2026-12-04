@@ -5,11 +5,14 @@ This study compares how reward shaping affects a small language model (e.g., `Qw
 ## Experimental Setup
 
 - **Script:** [`examples/scripts/grpo_reward_study.py`](../../examples/scripts/grpo_reward_study.py)
+- **CPU-Only Benchmark:** [`examples/scripts/evaluate_arithmetic_rewards.py`](../../examples/scripts/evaluate_arithmetic_rewards.py)
 - **Reward Functions Compared:**
   1. **Accuracy Only:** [`arithmetic_accuracy_reward`](../../trl/rewards/arithmetic_rewards.py) (`1.0` for matching the ground-truth integer, `0.0` otherwise).
-  2. **Accuracy + Penalty:** `arithmetic_accuracy_reward` combined with either:
-     - `get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.5)` (default), or
-     - `get_soft_overlong_punishment(...)` via `--penalty_type length`.
+  2. **Accuracy + Penalty / Shaping:**
+     - `repetition` (default): `arithmetic_accuracy_reward` + `get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.5)`
+     - `length`: `arithmetic_accuracy_reward` + `get_soft_overlong_punishment(...)`
+     - `shaped`: `arithmetic_step_reward` + `get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.25)`
+     - `combined`: `arithmetic_accuracy_reward` + `combine_rewards(...)` blending repetition and length penalties
 - **Held-Out Metrics (Before vs. After Training):**
   - Held-out accuracy
   - Mean completion length (tokens)
@@ -25,7 +28,13 @@ python examples/scripts/grpo_reward_study.py \
     --max_steps 40
 ```
 
-Outputs are saved to `outputs/grpo_reward_study/reward_study_results.json` and `outputs/grpo_reward_study/reward_study_results.md`.
+Outputs are saved to `outputs/grpo_reward_study/reward_study_results.json`, `reward_study_results.csv`, and `reward_study_results.md`, along with automated `detect_reward_hacking` diagnostics.
+
+To test the reward functions on synthetic failure modes without a GPU:
+
+```bash
+python examples/scripts/evaluate_arithmetic_rewards.py
+```
 
 ## Results (Pending GPU Execution)
 
@@ -43,3 +52,4 @@ Outputs are saved to `outputs/grpo_reward_study/reward_study_results.json` and `
 - **Verbose / repetitive reasoning under Accuracy Only:** Without a length or repetition penalty, GRPO can reinforce longer or repetitive scratchpads whenever they happen to end in the right number.
 - **Over-penalization / terse collapse:** If `max_penalty` is too large relative to the `+1.0` accuracy reward, the model may skip intermediate arithmetic steps and guess directly, lowering held-out accuracy on multiplication.
 - **Format gaming:** Returning a number without reasoning can satisfy `arithmetic_accuracy_reward` on easy addition/subtraction while failing on harder two-digit multiplication.
+
