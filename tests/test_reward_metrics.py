@@ -45,3 +45,4 @@ class TestRewardMetrics:
             rows = list(csv.DictReader(f))
         assert len(rows) == 1
         assert rows[0]["condition"] == "Baseline"
+
