@@ -97,6 +97,12 @@ class TestSoftOverlongPunishmentReward:
         rewards = reward_fn(completion_ids)
         assert round(abs(rewards[0] - -0.5), 4) == 0
 
+    def test_invalid_bounds_raise(self):
+        with pytest.raises(ValueError):
+            get_soft_overlong_punishment(max_completion_len=0, soft_punish_cache=10)
+        with pytest.raises(ValueError):
+            get_soft_overlong_punishment(max_completion_len=100, soft_punish_cache=-1)
+
 
 class TestRepetitionPenaltyReward:
     def test_no_repetition_yields_zero(self):
@@ -160,6 +166,12 @@ class TestRepetitionPenaltyReward:
     def test_positive_max_penalty_raises(self):
         with pytest.raises(ValueError):
             get_repetition_penalty_reward(ngram_size=2, max_penalty=0.5)
+
+    def test_non_positive_ngram_size_raises(self):
+        with pytest.raises(ValueError):
+            get_repetition_penalty_reward(ngram_size=0, max_penalty=-1.0)
+        with pytest.raises(ValueError):
+            get_repetition_penalty_reward(ngram_size=-2, max_penalty=-1.0)
 
     def test_extra_kwargs_are_ignored(self):
         """Trainers pass prompts/completions/etc. as kwargs; the reward must accept and ignore them."""
