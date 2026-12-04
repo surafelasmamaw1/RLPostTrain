@@ -90,14 +90,14 @@ class ProfilingContext:
         self.is_main_process = is_main_process
         self.step = step
         self.metric_prefix = metric_prefix
-        self._start_time = None
+        self._start_time: float | None = None
 
-    def __enter__(self):
+    def __enter__(self) -> "ProfilingContext":
         """Start timing when entering the context."""
         self._start_time = time.perf_counter()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
         """Stop timing and log metrics when exiting the context."""
         if self._start_time is not None:
             duration = time.perf_counter() - self._start_time
