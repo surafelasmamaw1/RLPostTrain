@@ -97,3 +97,38 @@ def ngram_repetition_rate(token_ids: Sequence[int], ngram_size: int = 3) -> floa
         return 0.0
     ngrams = list(zip(*[token_ids[i:] for i in range(ngram_size)], strict=False))
     return 1.0 - len(set(ngrams)) / len(ngrams)
+
+
+def arithmetic_step_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    solution: list[str | int | float],
+    format_weight: float = 0.25,
+    tolerance: float = 1e-6,
+    **kwargs,
+) -> list[float]:
+    """
+    Shaped reward for arithmetic tasks combining format credit and exact numeric accuracy.
+
+    Awards ``format_weight`` when the completion explicitly presents its answer using ``\\boxed{...}`` or ``####``,
+    and awards the remaining ``1.0 - format_weight`` when the parsed answer matches ``solution`` within ``tolerance``.
+    """
+    if not 0.0 <= format_weight <= 1.0:
+        raise ValueError(f"format_weight {format_weight} must be in [0.0, 1.0]")
+    if not completions and not solution:
+        return []
+    if len(completions) != len(solution):
+        raise ValueError(
+            f"Length mismatch between completions ({len(completions)}) and solution ({len(solution)})."
+        )
+
+    rewards: list[float] = []
+    for completion, gold in zip(completions, solution, strict=True):
+        text = _extract_completion_text(completion)
+        has_marker = bool(_BOXED_PATTERN.search(text) or _HASH_PATTERN.search(text))
+        gold_val = _parse_last_number(str(gold))
+        pred_val = _parse_last_number(text)
+        correct = gold_val is not None and pred_val is not None and abs(pred_val - gold_val) <= tolerance
+        score = (format_weight if has_marker else 0.0) + ((1.0 - format_weight) if correct else 0.0)
+        rewards.append(score)
+    return rewards
+
