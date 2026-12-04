@@ -99,6 +99,15 @@ def ngram_repetition_rate(token_ids: Sequence[int], ngram_size: int = 3) -> floa
     return 1.0 - len(set(ngrams)) / len(ngrams)
 
 
+def distinct_ngram_ratio(token_ids: Sequence[int], ngram_size: int = 3) -> float:
+    """
+    Compute the fraction of unique n-grams in ``token_ids`` (``1.0 - ngram_repetition_rate``).
+
+    Returns ``1.0`` when ``len(token_ids) < ngram_size``.
+    """
+    return 1.0 - ngram_repetition_rate(token_ids, ngram_size=ngram_size)
+
+
 def arithmetic_step_reward(
     completions: list[str] | list[list[dict[str, str]]],
     solution: list[str | int | float],
