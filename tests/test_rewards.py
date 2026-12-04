@@ -19,6 +19,7 @@ import pytest
 
 from trl.rewards import (
     accuracy_reward,
+    arithmetic_accuracy_reward,
     get_cosine_scaled_reward,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
@@ -172,6 +173,35 @@ class TestRepetitionPenaltyReward:
             get_repetition_penalty_reward(ngram_size=0, max_penalty=-1.0)
         with pytest.raises(ValueError):
             get_repetition_penalty_reward(ngram_size=-2, max_penalty=-1.0)
+
+
+class TestArithmeticAccuracyReward:
+    def test_exact_and_formatted_answers(self):
+        completions = [
+            [{"content": "Let's calculate: 12 + 30 = 42."}],
+            [{"content": "Step by step...\n#### 1,024"}],
+            [{"content": r"Therefore the answer is \boxed{-15}."}],
+            [{"content": "The result is 3.5"}],
+        ]
+        solutions = ["42", "1024", -15, 3.5]
+        assert arithmetic_accuracy_reward(completions, solutions) == [1.0, 1.0, 1.0, 1.0]
+
+    def test_incorrect_and_unparseable(self):
+        completions = [
+            [{"content": "I think it is 41."}],
+            [{"content": "No numbers here."}],
+            [{"content": ""}],
+        ]
+        solutions = ["42", "42", "42"]
+        assert arithmetic_accuracy_reward(completions, solutions) == [0.0, 0.0, 0.0]
+
+    def test_string_completions_and_empty_batch(self):
+        assert arithmetic_accuracy_reward([], []) == []
+        assert arithmetic_accuracy_reward(["Answer: 99", "Answer: 100"], [99, 99]) == [1.0, 0.0]
+
+    def test_length_mismatch_raises(self):
+        with pytest.raises(ValueError):
+            arithmetic_accuracy_reward([[{"content": "42"}]], ["42", "43"])
 
     def test_extra_kwargs_are_ignored(self):
         """Trainers pass prompts/completions/etc. as kwargs; the reward must accept and ignore them."""

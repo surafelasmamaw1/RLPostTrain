@@ -1,0 +1,45 @@
+# Reward Design Study: GRPO on Basic Arithmetic
+
+This study compares how reward shaping affects a small language model (e.g., `Qwen/Qwen2.5-0.5B-Instruct`) trained with TRL's `GRPOTrainer` on a verifiable two-digit arithmetic task (`+`, `-`, `*`).
+
+## Experimental Setup
+
+- **Script:** [`examples/scripts/grpo_reward_study.py`](../../examples/scripts/grpo_reward_study.py)
+- **Reward Functions Compared:**
+  1. **Accuracy Only:** [`arithmetic_accuracy_reward`](../../trl/rewards/arithmetic_rewards.py) (`1.0` for matching the ground-truth integer, `0.0` otherwise).
+  2. **Accuracy + Penalty:** `arithmetic_accuracy_reward` combined with either:
+     - `get_repetition_penalty_reward(ngram_size=3, max_penalty=-0.5)` (default), or
+     - `get_soft_overlong_punishment(...)` via `--penalty_type length`.
+- **Held-Out Metrics (Before vs. After Training):**
+  - Held-out accuracy
+  - Mean completion length (tokens)
+  - Mean 3-gram repetition rate (`ngram_repetition_rate`)
+
+## Running the Experiment
+
+```bash
+pip install -e .
+python examples/scripts/grpo_reward_study.py \
+    --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct \
+    --penalty_type repetition \
+    --max_steps 40
+```
+
+Outputs are saved to `outputs/grpo_reward_study/reward_study_results.json` and `outputs/grpo_reward_study/reward_study_results.md`.
+
+## Results (Pending GPU Execution)
+
+> [!NOTE]
+> Training was not executed in the current environment because `torch`, `transformers`, `datasets`, and `accelerate` are not installed. Run the command above on a CUDA-enabled environment to populate the table below.
+
+| Condition | Held-Out Accuracy | Mean Output Length (tokens) | Mean 3-gram Repetition Rate |
+| :--- | ---: | ---: | ---: |
+| Baseline (Before Training) | _TBD_ | _TBD_ | _TBD_ |
+| After GRPO (Accuracy Only) | _TBD_ | _TBD_ | _TBD_ |
+| After GRPO (Accuracy + Repetition Penalty) | _TBD_ | _TBD_ | _TBD_ |
+
+## Expected Failure Modes & Reward Hacking to Watch For
+
+- **Verbose / repetitive reasoning under Accuracy Only:** Without a length or repetition penalty, GRPO can reinforce longer or repetitive scratchpads whenever they happen to end in the right number.
+- **Over-penalization / terse collapse:** If `max_penalty` is too large relative to the `+1.0` accuracy reward, the model may skip intermediate arithmetic steps and guess directly, lowering held-out accuracy on multiplication.
+- **Format gaming:** Returning a number without reasoning can satisfy `arithmetic_accuracy_reward` on easy addition/subtraction while failing on harder two-digit multiplication.
