@@ -22,7 +22,12 @@ _import_structure = {
     "accuracy_rewards": ["accuracy_reward", "get_cosine_scaled_reward", "reasoning_accuracy_reward"],
     "arithmetic_rewards": ["arithmetic_accuracy_reward", "arithmetic_step_reward", "distinct_ngram_ratio", "ngram_repetition_rate"],
     "format_rewards": ["boxed_format_reward", "json_format_reward", "tag_format_reward", "think_format_reward"],
-    "other_rewards": ["get_repetition_penalty_reward", "get_soft_overlong_punishment"],
+    "other_rewards": [
+        "combine_rewards",
+        "get_length_target_reward",
+        "get_repetition_penalty_reward",
+        "get_soft_overlong_punishment",
+    ],
 }
 
 
@@ -35,7 +40,12 @@ if TYPE_CHECKING:
         ngram_repetition_rate,
     )
     from .format_rewards import boxed_format_reward, json_format_reward, tag_format_reward, think_format_reward
-    from .other_rewards import get_repetition_penalty_reward, get_soft_overlong_punishment
+    from .other_rewards import (
+        combine_rewards,
+        get_length_target_reward,
+        get_repetition_penalty_reward,
+        get_soft_overlong_punishment,
+    )
 
 
 else:
