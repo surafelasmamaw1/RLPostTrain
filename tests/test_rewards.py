@@ -22,8 +22,10 @@ from trl.rewards import (
     arithmetic_accuracy_reward,
     arithmetic_step_reward,
     boxed_format_reward,
+    combine_rewards,
     distinct_ngram_ratio,
     get_cosine_scaled_reward,
+    get_length_target_reward,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
     json_format_reward,
@@ -503,6 +505,36 @@ class TestNgramMetrics:
         assert rep == pytest.approx(0.6)
         assert dist == pytest.approx(0.4)
         assert rep + dist == pytest.approx(1.0)
+
+
+class TestLengthTargetReward:
+    def test_in_band_and_out_of_band(self):
+        reward_fn = get_length_target_reward(target_length=20, tolerance=5, max_penalty=-1.0)
+        rewards = reward_fn([[1] * 20, [1] * 25, [1] * 35])
+        assert rewards[0] == 0.0
+        assert rewards[1] == 0.0
+        assert rewards[2] == pytest.approx(-0.5)
+
+    def test_is_picklable(self):
+        reward_fn = get_length_target_reward(target_length=20, tolerance=5)
+        unpickled = pickle.loads(pickle.dumps(reward_fn))
+        assert unpickled([[1] * 20]) == [0.0]
+
+
+class TestCombineRewards:
+    def test_weighted_combination_and_pickling(self):
+        rep_fn = get_repetition_penalty_reward(ngram_size=2, max_penalty=-1.0)
+        len_fn = get_length_target_reward(target_length=4, tolerance=0, max_penalty=-1.0)
+        combined = combine_rewards([rep_fn, len_fn], weights=[1.0, 0.5])
+        unpickled = pickle.loads(pickle.dumps(combined))
+        assert unpickled([[1, 2, 3, 4]]) == [pytest.approx(0.0)]
+        assert unpickled([[5, 5, 5, 5]]) == [pytest.approx(-1.0)]
+
+    def test_validation_errors(self):
+        with pytest.raises(ValueError):
+            combine_rewards([])
+        with pytest.raises(ValueError):
+            combine_rewards([get_repetition_penalty_reward()], weights=[1.0, 2.0])
 
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
