@@ -24,13 +24,17 @@ from trl.rewards import (
     boxed_format_reward,
     combine_rewards,
     distinct_ngram_ratio,
+    exact_match_reward,
     get_cosine_scaled_reward,
     get_length_target_reward,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
     json_format_reward,
+    markdown_code_block_reward,
+    multiple_choice_reward,
     ngram_repetition_rate,
     reasoning_accuracy_reward,
+    regex_format_reward,
     tag_format_reward,
     think_format_reward,
 )
@@ -535,6 +539,25 @@ class TestCombineRewards:
             combine_rewards([])
         with pytest.raises(ValueError):
             combine_rewards([get_repetition_penalty_reward()], weights=[1.0, 2.0])
+
+
+class TestRegexFormatReward:
+    def test_regex_match_and_empty(self):
+        assert regex_format_reward(["id: 123", "no id"], pattern=r"id:\s*\d+") == [1.0, 0.0]
+        assert regex_format_reward([], pattern=r"\d+") == []
+        with pytest.raises(ValueError):
+            regex_format_reward(["a"], pattern="")
+
+
+class TestMarkdownCodeBlockReward:
+    def test_fenced_code_blocks(self):
+        completions = [
+            "```python\nprint(1)\n```",
+            "```python\n   \n```",
+            "```sql\nSELECT 1;\n```",
+        ]
+        assert markdown_code_block_reward(completions, language="python") == [1.0, 0.0, 0.0]
+        assert markdown_code_block_reward(completions) == [1.0, 0.0, 1.0]
 
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
