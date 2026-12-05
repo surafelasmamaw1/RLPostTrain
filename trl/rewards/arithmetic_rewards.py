@@ -175,3 +175,39 @@ def exact_match_reward(
         rewards.append(1.0 if _norm(pred) == _norm(str(gold)) else 0.0)
     return rewards
 
+
+_MCQ_CHOICE_RE = re.compile(
+    r"(?:\\boxed\{\s*\(?([A-E])\)?\s*\}|(?:answer|choice)\s*(?:is|:)\s*\(?([A-E])\)?|\b([A-E])\b)",
+    re.IGNORECASE,
+)
+
+
+def multiple_choice_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    solution: list[str],
+    **kwargs,
+) -> list[float]:
+    """
+    Verifiable reward for multiple-choice questions (choices ``A`` through ``E``).
+
+    Extracts answers formatted as ``\\boxed{B}``, ``Answer: B``, ``(B)``, or the final standalone choice letter.
+    """
+    if not completions and not solution:
+        return []
+    if len(completions) != len(solution):
+        raise ValueError(
+            f"Length mismatch between completions ({len(completions)}) and solution ({len(solution)})."
+        )
+
+    rewards: list[float] = []
+    for completion, gold in zip(completions, solution, strict=True):
+        gold_letter = str(gold).strip().strip("()").upper()
+        matches = _MCQ_CHOICE_RE.findall(_extract_completion_text(completion))
+        if not matches:
+            rewards.append(0.0)
+            continue
+        last_groups = matches[-1]
+        pred_letter = next((g.upper() for g in last_groups if g), "")
+        rewards.append(1.0 if pred_letter == gold_letter else 0.0)
+    return rewards
+
