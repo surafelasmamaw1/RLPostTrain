@@ -22,6 +22,7 @@ from trl.rewards import (
     arithmetic_accuracy_reward,
     arithmetic_step_reward,
     boxed_format_reward,
+    clip_reward,
     combine_rewards,
     distinct_ngram_ratio,
     exact_match_reward,
@@ -29,10 +30,12 @@ from trl.rewards import (
     get_length_target_reward,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
+    get_vocabulary_diversity_reward,
     json_format_reward,
     markdown_code_block_reward,
     multiple_choice_reward,
     ngram_repetition_rate,
+    normalize_rewards,
     reasoning_accuracy_reward,
     regex_format_reward,
     tag_format_reward,
@@ -578,6 +581,29 @@ class TestMultipleChoiceReward:
             [{"content": "No valid option here."}],
         ]
         assert multiple_choice_reward(completions, ["B", "c", "A"]) == [1.0, 1.0, 0.0]
+
+
+class TestClipAndNormalizeRewards:
+    def test_clip_reward_and_pickling(self):
+        rep_fn = get_repetition_penalty_reward(ngram_size=2, max_penalty=-1.0)
+        clipped = clip_reward(rep_fn, min_value=-0.3, max_value=0.0)
+        unpickled = pickle.loads(pickle.dumps(clipped))
+        assert unpickled([[5, 5, 5, 5, 5], [1, 2, 3, 4]]) == [pytest.approx(-0.3), 0.0]
+
+    def test_normalize_rewards(self):
+        normed = normalize_rewards([1.0, 2.0, 3.0])
+        assert sum(normed) == pytest.approx(0.0)
+        assert normalize_rewards([1.0, 1.0]) == [0.0, 0.0]
+        assert normalize_rewards([]) == []
+
+
+class TestVocabularyDiversityReward:
+    def test_penalizes_low_unique_ratio(self):
+        reward_fn = get_vocabulary_diversity_reward(min_unique_ratio=0.5, max_penalty=-1.0)
+        rewards = reward_fn([[1, 2, 3, 4], [1, 1, 1, 1], []])
+        assert rewards[0] == 0.0
+        assert rewards[1] == pytest.approx(-0.5)
+        assert rewards[2] == 0.0
 
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
