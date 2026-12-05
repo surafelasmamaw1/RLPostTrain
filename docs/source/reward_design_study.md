@@ -34,7 +34,14 @@ To test the reward functions on synthetic failure modes without a GPU:
 
 ```bash
 python examples/scripts/evaluate_arithmetic_rewards.py
+python examples/scripts/evaluate_reward_suite.py
 ```
+
+Additional reward utilities available in `trl.rewards` and `trl.extras.reward_metrics`:
+- **Format rewards:** `tag_format_reward`, `boxed_format_reward`, `json_format_reward`, `regex_format_reward`, `markdown_code_block_reward`
+- **Verifiable task rewards:** `arithmetic_accuracy_reward`, `arithmetic_step_reward`, `exact_match_reward`, `multiple_choice_reward`
+- **Shaping & normalization:** `get_length_target_reward`, `get_vocabulary_diversity_reward`, `combine_rewards`, `clip_reward`, `normalize_rewards`
+- **Evaluation helpers:** `compute_pass_at_k`, `compare_conditions`, `format_markdown_comparison`, `detect_reward_hacking`
 
 ## Results (Pending GPU Execution)
 
