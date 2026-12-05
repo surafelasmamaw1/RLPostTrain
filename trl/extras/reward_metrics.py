@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import csv
+import math
 import statistics
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -99,3 +100,23 @@ def export_metrics_csv(results: dict[str, dict[str, float]], output_path: str | 
         for condition, metrics in results.items():
             writer.writerow({"condition": condition, **metrics})
     return path
+
+
+def compute_pass_at_k(n: int, c: int, k: int) -> float:
+    """
+    Compute the unbiased ``pass@k`` estimator: ``1 - comb(n - c, k) / comb(n, k)``.
+
+    Args:
+        n (`int`): Total number of sampled completions per problem.
+        c (`int`): Number of correct completions among the ``n`` samples.
+        k (`int`): Target sample budget ``k`` (``1 <= k <= n``).
+    """
+    if n <= 0:
+        raise ValueError(f"n ({n}) must be positive")
+    if not 0 <= c <= n:
+        raise ValueError(f"c ({c}) must be in [0, n] (n={n})")
+    if not 1 <= k <= n:
+        raise ValueError(f"k ({k}) must be in [1, n] (n={n})")
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)
