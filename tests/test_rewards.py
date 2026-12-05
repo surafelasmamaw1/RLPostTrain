@@ -559,6 +559,26 @@ class TestMarkdownCodeBlockReward:
         assert markdown_code_block_reward(completions, language="python") == [1.0, 0.0, 0.0]
         assert markdown_code_block_reward(completions) == [1.0, 0.0, 1.0]
 
+
+class TestExactMatchReward:
+    def test_normalization_and_markers(self):
+        completions = [
+            [{"content": r"\boxed{Paris}"}],
+            [{"content": "####   new   york "}],
+            [{"content": "London"}],
+        ]
+        assert exact_match_reward(completions, ["paris", "New York", "berlin"]) == [1.0, 1.0, 0.0]
+
+
+class TestMultipleChoiceReward:
+    def test_extracts_mcq_letters(self):
+        completions = [
+            [{"content": "Thinking... Answer: (B)"}],
+            [{"content": r"Therefore \boxed{C}."}],
+            [{"content": "No valid option here."}],
+        ]
+        assert multiple_choice_reward(completions, ["B", "c", "A"]) == [1.0, 1.0, 0.0]
+
     @require_math_latex
     def test_length_exceeding_max_len_is_clamped(self):
         """Completions longer than max_len stay at the long-length bound (no climb back up past max_len)."""
