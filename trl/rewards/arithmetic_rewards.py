@@ -141,3 +141,37 @@ def arithmetic_step_reward(
         rewards.append(score)
     return rewards
 
+
+def exact_match_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    solution: list[str],
+    normalize_whitespace: bool = True,
+    case_sensitive: bool = False,
+    **kwargs,
+) -> list[float]:
+    """
+    Verifiable string-matching reward for QA and short-answer tasks.
+
+    Extracts text inside ``\\boxed{...}`` or after ``####`` if present; otherwise compares the full completion.
+    """
+    if not completions and not solution:
+        return []
+    if len(completions) != len(solution):
+        raise ValueError(
+            f"Length mismatch between completions ({len(completions)}) and solution ({len(solution)})."
+        )
+
+    def _norm(s: str) -> str:
+        out = " ".join(s.split()) if normalize_whitespace else s.strip()
+        return out if case_sensitive else out.lower()
+
+    hash_text_re = re.compile(r"####\s*(.+)")
+    rewards: list[float] = []
+    for completion, gold in zip(completions, solution, strict=True):
+        raw = _extract_completion_text(completion)
+        boxed = _BOXED_PATTERN.findall(raw)
+        hashed = hash_text_re.findall(raw)
+        pred = boxed[-1] if boxed else (hashed[-1] if hashed else raw)
+        rewards.append(1.0 if _norm(pred) == _norm(str(gold)) else 0.0)
+    return rewards
+
