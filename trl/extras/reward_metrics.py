@@ -120,3 +120,17 @@ def compute_pass_at_k(n: int, c: int, k: int) -> float:
     if n - c < k:
         return 1.0
     return 1.0 - math.comb(n - c, k) / math.comb(n, k)
+
+
+def compare_conditions(baseline: dict[str, float], trained: dict[str, float]) -> dict[str, float]:
+    """Compute absolute and relative deltas between ``baseline`` and ``trained`` evaluation metrics."""
+    acc_delta = trained["accuracy"] - baseline["accuracy"]
+    len_delta = trained["mean_length_tokens"] - baseline["mean_length_tokens"]
+    rep_delta = trained["mean_repetition_rate"] - baseline["mean_repetition_rate"]
+    base_len = max(baseline["mean_length_tokens"], 1e-6)
+    return {
+        "accuracy_delta": acc_delta,
+        "length_delta_tokens": len_delta,
+        "length_ratio": trained["mean_length_tokens"] / base_len,
+        "repetition_delta": rep_delta,
+    }
