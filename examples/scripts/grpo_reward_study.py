@@ -36,10 +36,16 @@ from datasets import Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from trl import GRPOConfig, GRPOTrainer
-from trl.extras.reward_metrics import detect_reward_hacking, export_metrics_csv
+from trl.extras.reward_metrics import (
+    compare_conditions,
+    detect_reward_hacking,
+    export_metrics_csv,
+    format_markdown_comparison,
+)
 from trl.rewards import (
     arithmetic_accuracy_reward,
     arithmetic_step_reward,
+    clip_reward,
     combine_rewards,
     get_repetition_penalty_reward,
     get_soft_overlong_punishment,
@@ -202,6 +208,7 @@ def main() -> None:
     parser.add_argument("--num_eval", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--include_division", action="store_true")
+    parser.add_argument("--clip_rewards", action="store_true")
     args = parser.parse_args()
 
     output_root = Path(args.output_dir)
@@ -241,6 +248,8 @@ def main() -> None:
             ],
             weights=[0.5, 0.5],
         )
+        if args.clip_rewards:
+            combined_fn = clip_reward(combined_fn, min_value=-0.5, max_value=0.0)
         penalty_reward_funcs = [arithmetic_accuracy_reward, combined_fn]
         penalty_label = "Accuracy + Combined Penalty"
 
@@ -276,11 +285,18 @@ def main() -> None:
         "After GRPO (Accuracy Only)": detect_reward_hacking(baseline, acc_only),
         f"After GRPO ({penalty_label})": detect_reward_hacking(baseline, acc_plus_penalty),
     }
+    deltas = {
+        "After GRPO (Accuracy Only)": compare_conditions(baseline, acc_only),
+        f"After GRPO ({penalty_label})": compare_conditions(baseline, acc_plus_penalty),
+    }
     (output_root / "reward_study_results.json").write_text(
-        json.dumps({"results": results, "diagnostics": diagnostics}, indent=2), encoding="utf-8"
+        json.dumps({"results": results, "diagnostics": diagnostics, "deltas": deltas}, indent=2),
+        encoding="utf-8",
     )
     export_metrics_csv(results, output_root / "reward_study_results.csv")
-    report = format_markdown_report(results)
+    report = "# GRPO Reward Design Study Results\n\n" + format_markdown_comparison(
+        results, baseline_key="Baseline (Before Training)"
+    )
     (output_root / "reward_study_results.md").write_text(report, encoding="utf-8")
     print(report)
     for cond, flags in diagnostics.items():
