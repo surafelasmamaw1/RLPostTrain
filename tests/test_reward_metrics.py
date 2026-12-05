@@ -16,7 +16,14 @@ import csv
 
 import pytest
 
-from trl.extras.reward_metrics import detect_reward_hacking, export_metrics_csv, summarize_reward_metrics
+from trl.extras.reward_metrics import (
+    compare_conditions,
+    compute_pass_at_k,
+    detect_reward_hacking,
+    export_metrics_csv,
+    format_markdown_comparison,
+    summarize_reward_metrics,
+)
 
 
 class TestRewardMetrics:
@@ -45,4 +52,19 @@ class TestRewardMetrics:
             rows = list(csv.DictReader(f))
         assert len(rows) == 1
         assert rows[0]["condition"] == "Baseline"
+
+    def test_pass_at_k_compare_and_markdown(self):
+        assert compute_pass_at_k(n=10, c=0, k=1) == 0.0
+        assert compute_pass_at_k(n=10, c=10, k=1) == 1.0
+        assert compute_pass_at_k(n=4, c=1, k=2) == pytest.approx(0.5)
+
+        base = {"accuracy": 0.5, "mean_length_tokens": 20.0, "mean_repetition_rate": 0.1}
+        trained = {"accuracy": 0.75, "mean_length_tokens": 30.0, "mean_repetition_rate": 0.05}
+        deltas = compare_conditions(base, trained)
+        assert deltas["accuracy_delta"] == pytest.approx(0.25)
+        assert deltas["length_ratio"] == pytest.approx(1.5)
+
+        table = format_markdown_comparison({"Base": base, "Trained": trained}, baseline_key="Base")
+        assert "Accuracy Delta" in table
+        assert "+25.00%" in table
 
