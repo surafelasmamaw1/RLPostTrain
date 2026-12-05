@@ -155,3 +155,37 @@ def json_format_reward(
             rewards.append(1.0)
     return rewards
 
+
+def regex_format_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    pattern: str,
+    flags: int = 0,
+    **kwargs,
+) -> list[float]:
+    """
+    Reward function that checks whether each completion matches a regular expression ``pattern``.
+
+    Args:
+        completions (`list[str]` or `list[list[dict[str, str]]]`):
+            Completions to evaluate.
+        pattern (`str`):
+            Regular expression pattern to search for in each completion.
+        flags (`int`, *optional*, defaults to `0`):
+            Regex flags passed to `re.compile` (e.g. `re.DOTALL | re.MULTILINE`).
+        **kwargs:
+            Additional unused keyword arguments.
+
+    Returns:
+        `list[float]`: `1.0` if `pattern` matches, `0.0` otherwise.
+    """
+    if not pattern:
+        raise ValueError("pattern must not be empty")
+    if not completions:
+        return []
+    compiled = re.compile(pattern, flags)
+    rewards: list[float] = []
+    for completion in completions:
+        content = completion if isinstance(completion, str) else completion[0]["content"]
+        rewards.append(1.0 if compiled.search(content) else 0.0)
+    return rewards
+
