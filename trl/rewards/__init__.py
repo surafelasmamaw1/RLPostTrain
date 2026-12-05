@@ -37,10 +37,13 @@ _import_structure = {
         "think_format_reward",
     ],
     "other_rewards": [
+        "clip_reward",
         "combine_rewards",
         "get_length_target_reward",
         "get_repetition_penalty_reward",
         "get_soft_overlong_punishment",
+        "get_vocabulary_diversity_reward",
+        "normalize_rewards",
     ],
 }
 
@@ -64,10 +67,13 @@ if TYPE_CHECKING:
         think_format_reward,
     )
     from .other_rewards import (
+        clip_reward,
         combine_rewards,
         get_length_target_reward,
         get_repetition_penalty_reward,
         get_soft_overlong_punishment,
+        get_vocabulary_diversity_reward,
+        normalize_rewards,
     )
 
 
