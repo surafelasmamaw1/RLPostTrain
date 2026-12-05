@@ -134,3 +134,31 @@ def compare_conditions(baseline: dict[str, float], trained: dict[str, float]) ->
         "length_ratio": trained["mean_length_tokens"] / base_len,
         "repetition_delta": rep_delta,
     }
+
+
+def format_markdown_comparison(
+    results: dict[str, dict[str, float]],
+    baseline_key: str | None = None,
+) -> str:
+    """Format evaluated conditions as a Markdown table, optionally including accuracy deltas vs. ``baseline_key``."""
+    if not results:
+        raise ValueError("results must not be empty")
+    include_delta = baseline_key is not None and baseline_key in results
+    header = "| Condition | Held-Out Accuracy | Mean Output Length (tokens) | Mean 3-gram Repetition Rate |"
+    align = "| :--- | ---: | ---: | ---: |"
+    if include_delta:
+        header += " Accuracy Delta |"
+        align += " ---: |"
+
+    lines = [header, align]
+    base_acc = results[baseline_key]["accuracy"] if include_delta else 0.0
+    for label, metrics in results.items():
+        row = (
+            f"| {label} | {metrics['accuracy']:.2%} | {metrics['mean_length_tokens']:.1f} | "
+            f"{metrics['mean_repetition_rate']:.4f} |"
+        )
+        if include_delta:
+            delta_str = "--" if label == baseline_key else f"{metrics['accuracy'] - base_acc:+.2%}"
+            row += f" {delta_str} |"
+        lines.append(row)
+    return "\n".join(lines) + "\n"
