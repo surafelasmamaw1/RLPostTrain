@@ -12,13 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .reward_metrics import RewardSummary, detect_reward_hacking, export_metrics_csv, summarize_reward_metrics
+from .reward_metrics import (
+    RewardSummary,
+    compare_conditions,
+    compute_pass_at_k,
+    detect_reward_hacking,
+    export_metrics_csv,
+    format_markdown_comparison,
+    summarize_reward_metrics,
+)
 
 
 __all__ = [
     "RewardSummary",
+    "compare_conditions",
+    "compute_pass_at_k",
     "detect_reward_hacking",
     "export_metrics_csv",
+    "format_markdown_comparison",
     "summarize_reward_metrics",
 ]
 
