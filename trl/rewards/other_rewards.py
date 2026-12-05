@@ -224,3 +224,23 @@ class _CombinedReward:
             else:
                 total = [t + weight * float(s) for t, s in zip(total, scores, strict=True)]
         return [] if total is None else total
+
+
+def clip_reward(reward_func: Callable, min_value: float = -1.0, max_value: float = 1.0) -> Callable:
+    """Wrap a reward function in a picklable callable that clips outputs to ``[min_value, max_value]``."""
+    if min_value > max_value:
+        raise ValueError(f"min_value ({min_value}) must not exceed max_value ({max_value})")
+    return _ClippedReward(reward_func, min_value, max_value)
+
+
+class _ClippedReward:
+    __name__ = "clipped_reward"
+
+    def __init__(self, reward_func: Callable, min_value: float, max_value: float):
+        self.reward_func = reward_func
+        self.min_value = min_value
+        self.max_value = max_value
+
+    def __call__(self, *args, **kwargs) -> list[float]:
+        scores = self.reward_func(*args, **kwargs)
+        return [min(self.max_value, max(self.min_value, float(s))) for s in scores]
