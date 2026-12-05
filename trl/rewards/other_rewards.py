@@ -256,3 +256,38 @@ def normalize_rewards(scores: list[float], eps: float = 1e-8) -> list[float]:
     if std < eps:
         return [0.0 for _ in scores]
     return [(s - mean) / (std + eps) for s in scores]
+
+
+def get_vocabulary_diversity_reward(min_unique_ratio: float = 0.5, max_penalty: float = -1.0) -> Callable:
+    """
+    Penalize completions whose unique-token ratio falls below ``min_unique_ratio``.
+
+    Helps prevent token-level mode collapse and repetitive filler when training with length or format bonuses.
+    """
+    if not 0.0 < min_unique_ratio <= 1.0:
+        raise ValueError(f"min_unique_ratio {min_unique_ratio} must be in (0.0, 1.0]")
+    if max_penalty > 0:
+        raise ValueError(f"max_penalty {max_penalty} should not be positive")
+    return _VocabularyDiversityReward(min_unique_ratio, max_penalty)
+
+
+class _VocabularyDiversityReward:
+    __name__ = "vocabulary_diversity_reward"
+
+    def __init__(self, min_unique_ratio: float, max_penalty: float):
+        self.min_unique_ratio = min_unique_ratio
+        self.max_penalty = max_penalty
+
+    def __call__(self, completion_ids: list[list[int]], **kwargs) -> list[float]:
+        rewards: list[float] = []
+        for ids in completion_ids:
+            if not ids:
+                rewards.append(0.0)
+                continue
+            unique_ratio = len(set(ids)) / len(ids)
+            if unique_ratio >= self.min_unique_ratio:
+                rewards.append(0.0)
+            else:
+                deficit = (self.min_unique_ratio - unique_ratio) / self.min_unique_ratio
+                rewards.append(deficit * self.max_penalty)
+        return rewards
