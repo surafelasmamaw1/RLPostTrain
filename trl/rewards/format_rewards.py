@@ -189,3 +189,37 @@ def regex_format_reward(
         rewards.append(1.0 if compiled.search(content) else 0.0)
     return rewards
 
+
+def markdown_code_block_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    language: str | None = None,
+    require_non_empty: bool = True,
+    **kwargs,
+) -> list[float]:
+    """
+    Reward function that checks whether each completion contains a fenced Markdown code block.
+
+    Args:
+        completions (`list[str]` or `list[list[dict[str, str]]]`):
+            Completions to evaluate.
+        language (`str`, *optional*):
+            Expected fence language tag (e.g. `"python"` or `"sql"`). If `None`, any fence tag is accepted.
+        require_non_empty (`bool`, *optional*, defaults to `True`):
+            Whether the fenced block must contain non-whitespace code.
+        **kwargs:
+            Additional unused keyword arguments.
+
+    Returns:
+        `list[float]`: `1.0` if a matching fenced code block is found, `0.0` otherwise.
+    """
+    if not completions:
+        return []
+    lang_part = re.escape(language) if language else r"[a-zA-Z0-9_+-]*"
+    body_part = r"(?=.*?\S)(.*?)" if require_non_empty else r"(.*?)"
+    pattern = re.compile(rf"```{lang_part}[ \t]*\r?\n{body_part}```", re.DOTALL)
+    rewards: list[float] = []
+    for completion in completions:
+        content = completion if isinstance(completion, str) else completion[0]["content"]
+        rewards.append(1.0 if pattern.search(content) else 0.0)
+    return rewards
+
