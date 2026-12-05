@@ -244,3 +244,15 @@ class _ClippedReward:
     def __call__(self, *args, **kwargs) -> list[float]:
         scores = self.reward_func(*args, **kwargs)
         return [min(self.max_value, max(self.min_value, float(s))) for s in scores]
+
+
+def normalize_rewards(scores: list[float], eps: float = 1e-8) -> list[float]:
+    """Normalize a group of reward scores to zero mean and unit standard deviation."""
+    if not scores:
+        return []
+    mean = sum(scores) / len(scores)
+    var = sum((s - mean) ** 2 for s in scores) / len(scores)
+    std = var**0.5
+    if std < eps:
+        return [0.0 for _ in scores]
+    return [(s - mean) / (std + eps) for s in scores]
