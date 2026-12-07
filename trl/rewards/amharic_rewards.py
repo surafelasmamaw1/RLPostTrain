@@ -151,3 +151,21 @@ def amharic_script_reward(
         else:
             rewards.append(ratio / min_ethiopic_ratio)
     return rewards
+
+
+def amharic_punctuation_reward(completions: list[str] | list[list[dict[str, str]]], **kwargs) -> list[float]:
+    """
+    Reward function that checks whether non-empty Amharic completions end with proper Ethiopic punctuation
+    (``።``, ``፧``) or standard terminal punctuation (``?``, ``!``).
+    """
+    if not completions:
+        return []
+    terminal = {"።", "፧", "?", "!"}
+    rewards: list[float] = []
+    for completion in completions:
+        text = _extract_text(completion).strip()
+        if not text:
+            rewards.append(0.0)
+        else:
+            rewards.append(1.0 if text[-1] in terminal else 0.0)
+    return rewards
