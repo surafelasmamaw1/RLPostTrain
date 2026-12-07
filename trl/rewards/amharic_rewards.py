@@ -118,3 +118,36 @@ def int_to_ethiopic(n: int) -> str:
     if rem:
         out.append(_under_10000(rem))
     return "".join(out)
+
+
+def _extract_text(completion: str | list[dict[str, str]]) -> str:
+    if isinstance(completion, str):
+        return completion
+    if completion and isinstance(completion, list) and isinstance(completion[0], dict):
+        return completion[0].get("content", "")
+    return ""
+
+
+def amharic_script_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    min_ethiopic_ratio: float = 0.6,
+    **kwargs,
+) -> list[float]:
+    """
+    Reward function that enforces Amharic / Ethiopic script usage and prevents language drift.
+
+    Returns ``1.0`` when ``ethiopic_char_ratio(text) >= min_ethiopic_ratio``, otherwise returns the scaled ratio
+    ``ratio / min_ethiopic_ratio`` (or ``0.0`` for empty text).
+    """
+    if not 0.0 < min_ethiopic_ratio <= 1.0:
+        raise ValueError(f"min_ethiopic_ratio {min_ethiopic_ratio} must be in (0.0, 1.0]")
+    if not completions:
+        return []
+    rewards: list[float] = []
+    for completion in completions:
+        ratio = ethiopic_char_ratio(_extract_text(completion))
+        if ratio >= min_ethiopic_ratio:
+            rewards.append(1.0)
+        else:
+            rewards.append(ratio / min_ethiopic_ratio)
+    return rewards
