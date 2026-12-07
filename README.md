@@ -54,6 +54,8 @@ TRL is a cutting-edge library designed for post-training foundation models using
 
 - **Verifiable Rewards & Diagnostics**: Built-in format, arithmetic, length-target, and repetition-penalty rewards (`trl.rewards`), weighted multi-reward composition (`combine_rewards`), and reward-hacking diagnostics (`trl.extras.reward_metrics`), plus a reproducible [GRPO reward design study](docs/source/reward_design_study.md).
 
+- **Amharic / Ethiopic RLVR Support**: Dedicated Amharic verifiable rewards (`amharic_script_reward`, `amharic_arithmetic_reward`, `amharic_exact_match_reward`, `amharic_multiple_choice_reward` for `ሀ`/`ለ`/`ሐ`/`መ`), Ge'ez numeral converters (`ethiopic_to_int` / `int_to_ethiopic`), and a [GRPO Amharic guide](docs/source/amharic_rl_guide.md).
+
 ### Supported Trainers
 
 | Trainer | Method | Docs |
