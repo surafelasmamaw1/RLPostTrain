@@ -52,3 +52,69 @@ def normalize_amharic_text(text: str, convert_wordspace: bool = True) -> str:
     if convert_wordspace:
         out = out.replace("፡", " ")
     return " ".join(out.split())
+
+
+_ETHIOPIC_UNITS = {"፩": 1, "፪": 2, "፫": 3, "፬": 4, "፭": 5, "፮": 6, "፯": 7, "፰": 8, "፱": 9}
+_ETHIOPIC_TENS = {"፲": 10, "፳": 20, "፴": 30, "፵": 40, "፶": 50, "፷": 60, "፸": 70, "፹": 80, "፺": 90}
+_REV_UNITS = {v: k for k, v in _ETHIOPIC_UNITS.items()}
+_REV_TENS = {v: k for k, v in _ETHIOPIC_TENS.items()}
+
+
+def ethiopic_to_int(text: str) -> int:
+    """
+    Parse an Ethiopic (Ge'ez) numeral string (``፩``..``፼``) into a positive integer.
+
+    Examples: ``"፵፪" -> 42``, ``"፻" -> 100``, ``"፪፻፴፬" -> 234``.
+    """
+    s = text.strip()
+    if not s:
+        raise ValueError("Empty Ethiopic numeral string")
+    total = 0
+    hundred_group = 0
+    current = 0
+    for ch in s:
+        if ch in _ETHIOPIC_UNITS or ch in _ETHIOPIC_TENS:
+            current += _ETHIOPIC_UNITS.get(ch, 0) + _ETHIOPIC_TENS.get(ch, 0)
+        elif ch == "፻":
+            hundred_group += (current if current > 0 else 1) * 100
+            current = 0
+        elif ch == "፼":
+            total += ((hundred_group + current) if (hundred_group + current) > 0 else 1) * 10000
+            hundred_group = 0
+            current = 0
+        else:
+            raise ValueError(f"Unsupported Ethiopic numeral character: {ch!r}")
+    return total + hundred_group + current
+
+
+def int_to_ethiopic(n: int) -> str:
+    """Convert a positive integer (``1 <= n < 100_000_000``) into an Ethiopic (Ge'ez) numeral string."""
+    if n <= 0 or n >= 100_000_000:
+        raise ValueError(f"n ({n}) must be in [1, 99999999]")
+
+    def _under_10000(val: int) -> str:
+        if val == 0:
+            return ""
+        hundreds, rem = divmod(val, 100)
+        parts: list[str] = []
+        if hundreds:
+            if hundreds > 1:
+                parts.append(_under_100(hundreds))
+            parts.append("፻")
+        if rem:
+            parts.append(_under_100(rem))
+        return "".join(parts)
+
+    def _under_100(val: int) -> str:
+        tens, units = divmod(val, 10)
+        return (_REV_TENS.get(tens * 10, "") if tens else "") + (_REV_UNITS.get(units, "") if units else "")
+
+    myriads, rem = divmod(n, 10000)
+    out: list[str] = []
+    if myriads:
+        if myriads > 1:
+            out.append(_under_10000(myriads))
+        out.append("፼")
+    if rem:
+        out.append(_under_10000(rem))
+    return "".join(out)
