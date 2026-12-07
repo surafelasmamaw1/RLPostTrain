@@ -204,3 +204,54 @@ def amharic_exact_match_reward(
         gold_norm = normalize_amharic_text(str(gold)).rstrip("።፧.!?,")
         rewards.append(1.0 if pred_norm == gold_norm else 0.0)
     return rewards
+
+
+_ANY_NUM_OR_ETHIOPIC_RE = re.compile(r"([፩-፼]+|[-+]?\d[\d,]*(?:\.\d+)?)")
+
+
+def _parse_numeric_or_ethiopic(text: str) -> float | None:
+    boxed_re = re.compile(r"\\boxed\{([^{}]+)\}")
+    marker_re = re.compile(r"(?:መልስ\s*[:፦]|####)\s*([^\n]+)")
+    target = text
+    for pat in (boxed_re, marker_re):
+        found = pat.findall(text)
+        if found:
+            target = found[-1]
+            break
+    tokens = _ANY_NUM_OR_ETHIOPIC_RE.findall(target)
+    if not tokens:
+        return None
+    last = tokens[-1]
+    if any(ch in _ETHIOPIC_UNITS or ch in _ETHIOPIC_TENS or ch in ("፻", "፼") for ch in last):
+        try:
+            return float(ethiopic_to_int(last))
+        except ValueError:
+            return None
+    return float(last.replace(",", ""))
+
+
+def amharic_arithmetic_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    solution: list[str | int | float],
+    tolerance: float = 1e-6,
+    **kwargs,
+) -> list[float]:
+    """
+    Verifiable arithmetic reward for Amharic completions supporting both Arabic (``42``) and Ethiopic (``፵፪``) numerals.
+    """
+    if not completions and not solution:
+        return []
+    if len(completions) != len(solution):
+        raise ValueError(
+            f"Length mismatch between completions ({len(completions)}) and solution ({len(solution)})."
+        )
+
+    rewards: list[float] = []
+    for completion, gold in zip(completions, solution, strict=True):
+        gold_val = _parse_numeric_or_ethiopic(str(gold))
+        pred_val = _parse_numeric_or_ethiopic(_extract_text(completion))
+        if gold_val is None or pred_val is None:
+            rewards.append(0.0)
+        else:
+            rewards.append(1.0 if abs(pred_val - gold_val) <= tolerance else 0.0)
+    return rewards
