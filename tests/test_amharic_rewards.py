@@ -1,0 +1,47 @@
+# Copyright 2020-2026 The HuggingFace Team. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import pytest
+
+from trl.rewards import (
+    amharic_arithmetic_reward,
+    amharic_exact_match_reward,
+    amharic_multiple_choice_reward,
+    amharic_punctuation_reward,
+    amharic_script_reward,
+    ethiopic_char_ratio,
+    ethiopic_to_int,
+    int_to_ethiopic,
+    is_ethiopic_char,
+    normalize_amharic_text,
+)
+
+
+class TestAmharicTextAndNumerals:
+    def test_unicode_and_normalization(self):
+        assert is_ethiopic_char("ሰ")
+        assert not is_ethiopic_char("A")
+        assert ethiopic_char_ratio("ሰላም ዓለም") == pytest.approx(1.0)
+        assert ethiopic_char_ratio("") == 0.0
+        assert normalize_amharic_text("ሰላም፡ዓለም   ነው") == "ሰላም ዓለም ነው"
+
+    def test_ethiopic_numeral_roundtrip(self):
+        for n in (1, 9, 10, 42, 100, 234, 1999, 10000, 20503):
+            eth = int_to_ethiopic(n)
+            assert ethiopic_to_int(eth) == n
+
+        with pytest.raises(ValueError):
+            ethiopic_to_int("")
+        with pytest.raises(ValueError):
+            int_to_ethiopic(0)
