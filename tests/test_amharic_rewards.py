@@ -68,3 +68,30 @@ class TestAmharicScriptAndPunctuation:
             [{"content": ""}],
         ]
         assert amharic_punctuation_reward(completions) == [1.0, 1.0, 0.0, 0.0]
+
+
+class TestAmharicTaskRewards:
+    def test_amharic_exact_match_reward(self):
+        completions = [
+            [{"content": "ስሌቱን ከሰራን በኋላ መልስ: አዲስ፡አበባ።"}],
+            [{"content": r"መልስ፦ \boxed{ኢትዮጵያ}"}],
+            [{"content": "መልስ: ጎንደር"}],
+        ]
+        assert amharic_exact_match_reward(completions, ["አዲስ አበባ", "ኢትዮጵያ", "ባህር ዳር"]) == [1.0, 1.0, 0.0]
+
+    def test_amharic_arithmetic_reward_arabic_and_ethiopic(self):
+        completions = [
+            [{"content": "12 + 30 = 42። መልስ: ፵፪"}],
+            [{"content": "#### 42"}],
+            [{"content": "መልስ: ፵፩"}],
+        ]
+        assert amharic_arithmetic_reward(completions, [42, "፵፪", 42]) == [1.0, 1.0, 0.0]
+
+    def test_amharic_multiple_choice_reward(self):
+        completions = [
+            [{"content": "ምክንያቱም... መልስ: ሐ"}],
+            [{"content": r"Therefore \boxed{B}."}],
+            [{"content": "መልስ: ሀ"}],
+        ]
+        assert amharic_multiple_choice_reward(completions, ["ሐ", "B", "ለ"]) == [1.0, 1.0, 0.0]
+
