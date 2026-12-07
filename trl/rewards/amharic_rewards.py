@@ -169,3 +169,38 @@ def amharic_punctuation_reward(completions: list[str] | list[list[dict[str, str]
         else:
             rewards.append(1.0 if text[-1] in terminal else 0.0)
     return rewards
+
+
+_AMHARIC_ANSWER_RE = re.compile(r"(?:መልስ\s*[:፦]\s*|####\s*|\\boxed\{([^{}]+)\})(.+)?")
+
+
+def amharic_exact_match_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    solution: list[str],
+    **kwargs,
+) -> list[float]:
+    """
+    Verifiable Amharic QA exact-match reward.
+
+    Extracts the answer after ``መልስ:`` / ``መልስ፦``, ``####``, or inside ``\\boxed{...}`` when present, normalizes
+    Ethiopic wordspace and whitespace, and compares against ``solution``.
+    """
+    if not completions and not solution:
+        return []
+    if len(completions) != len(solution):
+        raise ValueError(
+            f"Length mismatch between completions ({len(completions)}) and solution ({len(solution)})."
+        )
+
+    boxed_re = re.compile(r"\\boxed\{([^{}]+)\}")
+    marker_re = re.compile(r"(?:መልስ\s*[:፦]|####)\s*(.+)")
+    rewards: list[float] = []
+    for completion, gold in zip(completions, solution, strict=True):
+        raw = _extract_text(completion)
+        boxed = boxed_re.findall(raw)
+        marked = marker_re.findall(raw)
+        pred = boxed[-1] if boxed else (marked[-1] if marked else raw)
+        pred_norm = normalize_amharic_text(pred).rstrip("።፧.!?,")
+        gold_norm = normalize_amharic_text(str(gold)).rstrip("።፧.!?,")
+        rewards.append(1.0 if pred_norm == gold_norm else 0.0)
+    return rewards
