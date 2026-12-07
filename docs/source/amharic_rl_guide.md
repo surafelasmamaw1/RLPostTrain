@@ -28,3 +28,4 @@ Run GRPO training on Amharic arithmetic (requires CUDA + `pip install -e .`):
 ```bash
 python examples/scripts/grpo_amharic_study.py --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct --max_steps 40
 ```
+
