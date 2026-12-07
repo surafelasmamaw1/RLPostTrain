@@ -45,3 +45,26 @@ class TestAmharicTextAndNumerals:
             ethiopic_to_int("")
         with pytest.raises(ValueError):
             int_to_ethiopic(0)
+
+
+class TestAmharicScriptAndPunctuation:
+    def test_script_reward_prevents_language_drift(self):
+        completions = [
+            [{"content": "ይህ የአማርኛ ዓረፍተ ነገር ነው።"}],
+            [{"content": "This is English text."}],
+            [{"content": ""}],
+        ]
+        scores = amharic_script_reward(completions, min_ethiopic_ratio=0.6)
+        assert scores[0] == 1.0
+        assert scores[1] == 0.0
+        assert scores[2] == 0.0
+        assert amharic_script_reward([]) == []
+
+    def test_punctuation_reward(self):
+        completions = [
+            [{"content": "መልሱ አርባ ሁለት ነው።"}],
+            [{"content": "ስንት ነው፧"}],
+            [{"content": "መልሱ አርባ ሁለት ነው"}],
+            [{"content": ""}],
+        ]
+        assert amharic_punctuation_reward(completions) == [1.0, 1.0, 0.0, 0.0]
