@@ -20,6 +20,18 @@ from .._lazy_module import _LazyModule
 
 _import_structure = {
     "accuracy_rewards": ["accuracy_reward", "get_cosine_scaled_reward", "reasoning_accuracy_reward"],
+    "amharic_rewards": [
+        "amharic_arithmetic_reward",
+        "amharic_exact_match_reward",
+        "amharic_multiple_choice_reward",
+        "amharic_punctuation_reward",
+        "amharic_script_reward",
+        "ethiopic_char_ratio",
+        "ethiopic_to_int",
+        "int_to_ethiopic",
+        "is_ethiopic_char",
+        "normalize_amharic_text",
+    ],
     "arithmetic_rewards": [
         "arithmetic_accuracy_reward",
         "arithmetic_step_reward",
@@ -50,6 +62,18 @@ _import_structure = {
 
 if TYPE_CHECKING:
     from .accuracy_rewards import accuracy_reward, get_cosine_scaled_reward, reasoning_accuracy_reward
+    from .amharic_rewards import (
+        amharic_arithmetic_reward,
+        amharic_exact_match_reward,
+        amharic_multiple_choice_reward,
+        amharic_punctuation_reward,
+        amharic_script_reward,
+        ethiopic_char_ratio,
+        ethiopic_to_int,
+        int_to_ethiopic,
+        is_ethiopic_char,
+        normalize_amharic_text,
+    )
     from .arithmetic_rewards import (
         arithmetic_accuracy_reward,
         arithmetic_step_reward,
