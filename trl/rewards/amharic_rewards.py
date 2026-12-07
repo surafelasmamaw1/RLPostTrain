@@ -255,3 +255,37 @@ def amharic_arithmetic_reward(
         else:
             rewards.append(1.0 if abs(pred_val - gold_val) <= tolerance else 0.0)
     return rewards
+
+
+_AMHARIC_MCQ_RE = re.compile(
+    r"(?:\\boxed\{\s*\(?([A-Eሀለሐመሠ])\)?\s*\}|(?:መልስ|answer|choice)\s*(?:[:፦]|is)\s*\(?([A-Eሀለሐመሠ])\)?|\b([A-E])\b|([ሀለሐመሠ]))",
+    re.IGNORECASE,
+)
+
+
+def amharic_multiple_choice_reward(
+    completions: list[str] | list[list[dict[str, str]]],
+    solution: list[str],
+    **kwargs,
+) -> list[float]:
+    """
+    Verifiable multiple-choice reward supporting both Latin (``A``–``E``) and Ge'ez (``ሀ``, ``ለ``, ``ሐ``, ``መ``, ``ሠ``) labels.
+    """
+    if not completions and not solution:
+        return []
+    if len(completions) != len(solution):
+        raise ValueError(
+            f"Length mismatch between completions ({len(completions)}) and solution ({len(solution)})."
+        )
+
+    rewards: list[float] = []
+    for completion, gold in zip(completions, solution, strict=True):
+        gold_tok = str(gold).strip().strip("()").upper()
+        matches = _AMHARIC_MCQ_RE.findall(_extract_text(completion))
+        if not matches:
+            rewards.append(0.0)
+            continue
+        last_groups = matches[-1]
+        pred_tok = next((g.upper() for g in last_groups if g), "")
+        rewards.append(1.0 if pred_tok == gold_tok else 0.0)
+    return rewards
