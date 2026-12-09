@@ -22,14 +22,18 @@ _import_structure = {
     "accuracy_rewards": ["accuracy_reward", "get_cosine_scaled_reward", "reasoning_accuracy_reward"],
     "amharic_rewards": [
         "amharic_arithmetic_reward",
+        "amharic_code_switch_penalty",
         "amharic_exact_match_reward",
         "amharic_multiple_choice_reward",
         "amharic_punctuation_reward",
         "amharic_script_reward",
+        "amharic_word_tokens",
         "ethiopic_char_ratio",
         "ethiopic_to_int",
+        "get_amharic_repetition_penalty_reward",
         "int_to_ethiopic",
         "is_ethiopic_char",
+        "normalize_amharic_homophones",
         "normalize_amharic_text",
     ],
     "arithmetic_rewards": [
@@ -64,14 +68,18 @@ if TYPE_CHECKING:
     from .accuracy_rewards import accuracy_reward, get_cosine_scaled_reward, reasoning_accuracy_reward
     from .amharic_rewards import (
         amharic_arithmetic_reward,
+        amharic_code_switch_penalty,
         amharic_exact_match_reward,
         amharic_multiple_choice_reward,
         amharic_punctuation_reward,
         amharic_script_reward,
+        amharic_word_tokens,
         ethiopic_char_ratio,
         ethiopic_to_int,
+        get_amharic_repetition_penalty_reward,
         int_to_ethiopic,
         is_ethiopic_char,
+        normalize_amharic_homophones,
         normalize_amharic_text,
     )
     from .arithmetic_rewards import (
