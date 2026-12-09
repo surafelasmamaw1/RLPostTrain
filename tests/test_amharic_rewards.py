@@ -12,18 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import pickle
+
 import pytest
 
 from trl.rewards import (
     amharic_arithmetic_reward,
+    amharic_code_switch_penalty,
     amharic_exact_match_reward,
     amharic_multiple_choice_reward,
     amharic_punctuation_reward,
     amharic_script_reward,
+    amharic_word_tokens,
     ethiopic_char_ratio,
     ethiopic_to_int,
+    get_amharic_repetition_penalty_reward,
     int_to_ethiopic,
     is_ethiopic_char,
+    normalize_amharic_homophones,
     normalize_amharic_text,
 )
 
@@ -94,4 +100,14 @@ class TestAmharicTaskRewards:
             [{"content": "መልስ: ሀ"}],
         ]
         assert amharic_multiple_choice_reward(completions, ["ሐ", "B", "ለ"]) == [1.0, 1.0, 0.0]
+
+
+class TestAmharicHomophonesAndTokenization:
+    def test_homophone_canonicalization_and_exact_match(self):
+        assert normalize_amharic_homophones("ሠላም ፀሐይ ዓለም") == "ሰላም ጸሀይ አለም"
+        completions = [[{"content": "መልስ: ሠላም"}], [{"content": "መልስ: ፀሐይ"}]]
+        assert amharic_exact_match_reward(completions, ["ሰላም", "ጸሀይ"]) == [1.0, 1.0]
+
+    def test_amharic_word_tokens(self):
+        assert amharic_word_tokens("ሰላም፡ዓለም፣ እንዴት ነህ።") == ["ሰላም", "ዓለም", "እንዴት", "ነህ"]
 
