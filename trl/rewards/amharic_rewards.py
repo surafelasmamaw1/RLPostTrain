@@ -209,13 +209,14 @@ _AMHARIC_ANSWER_RE = re.compile(r"(?:መልስ\s*[:፦]\s*|####\s*|\\boxed\{([^{
 def amharic_exact_match_reward(
     completions: list[str] | list[list[dict[str, str]]],
     solution: list[str],
+    normalize_homophones: bool = True,
     **kwargs,
 ) -> list[float]:
     """
     Verifiable Amharic QA exact-match reward.
 
     Extracts the answer after ``መልስ:`` / ``መልስ፦``, ``####``, or inside ``\\boxed{...}`` when present, normalizes
-    Ethiopic wordspace and whitespace, and compares against ``solution``.
+    Ethiopic wordspace, whitespace, and optionally homophone variants, and compares against ``solution``.
     """
     if not completions and not solution:
         return []
@@ -232,8 +233,8 @@ def amharic_exact_match_reward(
         boxed = boxed_re.findall(raw)
         marked = marker_re.findall(raw)
         pred = boxed[-1] if boxed else (marked[-1] if marked else raw)
-        pred_norm = normalize_amharic_text(pred).rstrip("።፧.!?,")
-        gold_norm = normalize_amharic_text(str(gold)).rstrip("።፧.!?,")
+        pred_norm = normalize_amharic_text(pred, normalize_homophones=normalize_homophones).rstrip("።፧.!?,")
+        gold_norm = normalize_amharic_text(str(gold), normalize_homophones=normalize_homophones).rstrip("።፧.!?,")
         rewards.append(1.0 if pred_norm == gold_norm else 0.0)
     return rewards
 
