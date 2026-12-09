@@ -378,3 +378,36 @@ class _AmharicRepetitionPenalty:
             scaling = 1.0 - len(set(ngrams)) / len(ngrams)
             rewards.append(scaling * self.max_penalty if scaling else 0.0)
         return rewards
+
+
+_LATIN_WORD_RE = re.compile(r"\b[A-Za-z]{2,}\b")
+
+
+def amharic_code_switch_penalty(
+    completions: list[str] | list[list[dict[str, str]]],
+    allowed_terms: set[str] | None = None,
+    max_penalty: float = -1.0,
+    **kwargs,
+) -> list[float]:
+    """
+    Penalize unintended Latin-alphabet code-switching inside Amharic completions.
+
+    Computes the fraction of word tokens containing ASCII Latin words (excluding ``allowed_terms`` such as
+    acronyms like ``AI`` or ``GRPO``) and scales by ``max_penalty``.
+    """
+    if max_penalty > 0:
+        raise ValueError(f"max_penalty {max_penalty} should not be positive")
+    if not completions:
+        return []
+    allowed = {t.lower() for t in (allowed_terms or ())}
+    rewards: list[float] = []
+    for completion in completions:
+        text = _extract_text(completion)
+        words = amharic_word_tokens(text)
+        if not words:
+            rewards.append(0.0)
+            continue
+        latin_words = [w for w in _LATIN_WORD_RE.findall(text) if w.lower() not in allowed]
+        ratio = min(1.0, len(latin_words) / len(words))
+        rewards.append(ratio * max_penalty if ratio > 0 else 0.0)
+    return rewards
