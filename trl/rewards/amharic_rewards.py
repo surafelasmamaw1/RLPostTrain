@@ -41,16 +41,48 @@ def ethiopic_char_ratio(text: str) -> float:
     return ethiopic_count / len(non_space)
 
 
-def normalize_amharic_text(text: str, convert_wordspace: bool = True) -> str:
+_HOMOPHONE_GROUPS = (
+    # h-series (ሀ/ሐ/ኀ -> ሀ)
+    ("ሀሁሂሃሄህሆ", "ሐሑሒሓሔሕኾ"),
+    ("ሀሁሂሃሄህሆ", "ኀኁኂኃኄኅኆ"),
+    # s-series (ሠ -> ሰ)
+    ("ሰሱሲሳሴስሶ", "ሠሡሢሣሤሥሦ"),
+    # a-series (ዐ -> አ)
+    ("አኡኢአኤእኦ", "ዐዑዒዓዔዕዖ"),
+    # ts-series (ፀ -> ጸ)
+    ("ጸጹጺጻጼጽጾ", "ፀፁፂፃፄፅፆ"),
+)
+_HOMOPHONE_TABLE = str.maketrans(
+    "".join(src for _, src in _HOMOPHONE_GROUPS),
+    "".join(dst for dst, _ in _HOMOPHONE_GROUPS),
+)
+
+
+def normalize_amharic_homophones(text: str) -> str:
+    """
+    Canonicalize standard Amharic homophone series (``ሐ/ኀ -> ሀ``, ``ሠ -> ሰ``, ``ዐ -> አ``, ``ፀ -> ጸ``).
+
+    Useful for verifiable QA and exact-match grading where alternative Ethiopic spellings represent the same word.
+    """
+    return text.translate(_HOMOPHONE_TABLE)
+
+
+def normalize_amharic_text(
+    text: str,
+    convert_wordspace: bool = True,
+    normalize_homophones: bool = False,
+) -> str:
     """
     Normalize Amharic text for verifiable comparison.
 
     Applies Unicode NFC normalization, optionally converts Ethiopic wordspace (``፡``) to ASCII space,
-    and collapses repeated whitespace.
+    optionally canonicalizes Amharic homophone characters, and collapses repeated whitespace.
     """
     out = unicodedata.normalize("NFC", text)
     if convert_wordspace:
         out = out.replace("፡", " ")
+    if normalize_homophones:
+        out = normalize_amharic_homophones(out)
     return " ".join(out.split())
 
 
