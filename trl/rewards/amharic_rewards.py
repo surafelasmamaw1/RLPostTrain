@@ -322,3 +322,20 @@ def amharic_multiple_choice_reward(
         pred_tok = next((g.upper() for g in last_groups if g), "")
         rewards.append(1.0 if pred_tok == gold_tok else 0.0)
     return rewards
+
+
+_PUNCT_STRIP_CHARS = "".join(_ETHIOPIC_PUNCTUATION) + ".,!?;:\"'()[]{}"
+
+
+def amharic_word_tokens(text: str, normalize_homophones: bool = False) -> list[str]:
+    """
+    Split Amharic text into word tokens, converting Ethiopic wordspace (``፡``) and stripping Ethiopic/ASCII
+    punctuation from token boundaries.
+    """
+    normalized = normalize_amharic_text(text, convert_wordspace=True, normalize_homophones=normalize_homophones)
+    tokens: list[str] = []
+    for raw in normalized.split():
+        tok = raw.strip(_PUNCT_STRIP_CHARS)
+        if tok:
+            tokens.append(tok)
+    return tokens
