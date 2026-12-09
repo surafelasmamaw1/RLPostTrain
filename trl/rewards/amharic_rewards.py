@@ -339,3 +339,42 @@ def amharic_word_tokens(text: str, normalize_homophones: bool = False) -> list[s
         if tok:
             tokens.append(tok)
     return tokens
+
+
+def get_amharic_repetition_penalty_reward(
+    ngram_size: int = 2,
+    max_penalty: float = -1.0,
+    normalize_homophones: bool = True,
+):
+    """
+    Word-level n-gram repetition penalty tailored for Amharic completions.
+
+    Uses :func:`amharic_word_tokens` so repeated words separated by Ethiopic punctuation (``፡``, ``።``, ``፣``)
+    or homophone variants are accurately penalized.
+    """
+    if ngram_size <= 0:
+        raise ValueError(f"ngram_size {ngram_size} should be positive")
+    if max_penalty > 0:
+        raise ValueError(f"max_penalty {max_penalty} should not be positive")
+    return _AmharicRepetitionPenalty(ngram_size, max_penalty, normalize_homophones)
+
+
+class _AmharicRepetitionPenalty:
+    __name__ = "amharic_repetition_penalty_reward"
+
+    def __init__(self, ngram_size: int, max_penalty: float, normalize_homophones: bool):
+        self.ngram_size = ngram_size
+        self.max_penalty = max_penalty
+        self.normalize_homophones = normalize_homophones
+
+    def __call__(self, completions: list[str] | list[list[dict[str, str]]], **kwargs) -> list[float]:
+        rewards: list[float] = []
+        for completion in completions:
+            words = amharic_word_tokens(_extract_text(completion), normalize_homophones=self.normalize_homophones)
+            if len(words) < self.ngram_size:
+                rewards.append(0.0)
+                continue
+            ngrams = list(zip(*[words[i:] for i in range(self.ngram_size)], strict=False))
+            scaling = 1.0 - len(set(ngrams)) / len(ngrams)
+            rewards.append(scaling * self.max_penalty if scaling else 0.0)
+        return rewards
