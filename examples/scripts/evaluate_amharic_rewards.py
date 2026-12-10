@@ -55,6 +55,16 @@ def main() -> None:
 
     print("\nGe'ez MCQ check (ሀ/ለ/ሐ/መ):", am.amharic_multiple_choice_reward(["መልስ: ሐ", "መልስ: ሀ"], ["ሐ", "ለ"]))
     print("Ethiopic numeral 234 ->", am.int_to_ethiopic(234), "->", am.ethiopic_to_int(am.int_to_ethiopic(234)))
+    print(
+        "Homophone QA match (ሠላም vs ሰላም):",
+        am.amharic_exact_match_reward(["መልስ: ሠላም"], ["ሰላም"]),
+    )
+    rep_fn = am.get_amharic_repetition_penalty_reward(ngram_size=2, max_penalty=-1.0)
+    print("Amharic word repetition penalty:", rep_fn(["ሰላም ዓለም እንዴት ነህ", "ሰላም፡ሰላም፡ሰላም፡ሰላም"]))
+    print(
+        "Code-switch penalty (GRPO allowed):",
+        am.amharic_code_switch_penalty(["ይህ GRPO ምሳሌ ነው።", "ይህ hello world ምሳሌ ነው።"], allowed_terms={"GRPO"}),
+    )
 
 
 if __name__ == "__main__":
