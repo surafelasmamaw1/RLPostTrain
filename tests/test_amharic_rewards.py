@@ -111,3 +111,23 @@ class TestAmharicHomophonesAndTokenization:
     def test_amharic_word_tokens(self):
         assert amharic_word_tokens("ሰላም፡ዓለም፣ እንዴት ነህ።") == ["ሰላም", "ዓለም", "እንዴት", "ነህ"]
 
+
+class TestAmharicRepetitionAndCodeSwitch:
+    def test_amharic_word_repetition_and_pickling(self):
+        rep_fn = get_amharic_repetition_penalty_reward(ngram_size=2, max_penalty=-1.0)
+        unpickled = pickle.loads(pickle.dumps(rep_fn))
+        scores = unpickled(["ሰላም ዓለም እንዴት ነህ", "ሰላም፡ሰላም፡ሰላም፡ሰላም"])
+        assert scores[0] == 0.0
+        assert scores[1] < -0.5
+
+    def test_code_switch_penalty(self):
+        completions = [
+            "ይህ የአማርኛ ጽሑፍ ነው።",
+            "ይህ GRPO ምሳሌ ነው።",
+            "ይህ hello world ምሳሌ ነው።",
+        ]
+        scores = amharic_code_switch_penalty(completions, allowed_terms={"GRPO"}, max_penalty=-1.0)
+        assert scores[0] == 0.0
+        assert scores[1] == 0.0
+        assert scores[2] < 0.0
+
